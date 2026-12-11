@@ -119,7 +119,7 @@ Tokens (start here; tune by eye in the browser and log changes):
 ## 7. Tasks (burn down in order; tick with evidence in the Status log)
 
 ### M0 — Bootstrap
-- [ ] **T0.1** Git per D11. Add `.gitignore` (`_site/`, `.DS_Store`, `deno.lock`? keep the lock, so *don't* ignore it).
+- [x] **T0.1** Git per D11. Add `.gitignore` (`_site/`, `.DS_Store`, `deno.lock`? keep the lock, so *don't* ignore it).
 - [ ] **T0.2** Scaffold Lume 3 minimally (no theme): `deno.json` tasks `dev` (lume -s), `build`, `serve` (Caddy preview of `_site` using `deploy/railway/Caddyfile`), `check`, `import`, `media`. `_config.ts`: `prettyUrls: false`, `location: https://thruflo.com`, markdown-it `html: true`. Verify current Lume version and plugin APIs on lume.land before writing config. **Verify:** `deno task build` succeeds; `_site/index.html` exists.
 
 ### M1 — Legacy import
@@ -180,3 +180,4 @@ Tokens (start here; tune by eye in the browser and log changes):
 ## 11. Status log (append-only, newest last)
 
 - 2026-12-10 — Planning session. Fetched the Tumblr v1 API (62 posts) into `legacy/tumblr-api/`. Sub-agent audits: content migration (`migration-spec.md`) and URL/feed history (`url-inventory.md`), copied to `legacy/research/`. Decisions D1–D11 recorded. Toolchain present: deno 2.6.10, caddy, node. Draft source sha256 at planning time: `1dcc10d9…b21302` (still being edited by the author, so re-hash at T3.1). Next: T0.1.
+- 2026-12-10 — T0.1 done (orchestrator). Initial commit `6c1e0a6` on `main` (PLAN.md, legacy/, .gitignore: `_site/`, `.DS_Store`; deno.lock kept). Work continues on branch `rebuild`. Evidence: `git log --oneline` → 1 commit; `git branch` → rebuild.
