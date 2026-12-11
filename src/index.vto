@@ -1,14 +1,15 @@
 ---
-url: /index.html
+url: /
+layout: layouts/base.vto
 ---
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>{{ site.title }}</title>
-</head>
-<body>
-  <h1>{{ site.title }}</h1>
-  <p>Placeholder home page.</p>
-</body>
-</html>
+{{# Home: new (non-legacy) posts, newest first; drafts are excluded unless LUME_DRAFTS=true. #}}
+{{- set posts = search.pages("layout=layouts/post.vto", "date=desc") }}
+{{- set legacyCount = search.pages("layout=layouts/legacy-post.vto").length }}
+<h1 class="page-title">Writing</h1>
+{{ if posts.length -}}
+{{ include "partials/post-list.vto" { posts, monthAnchors: false } }}
+{{- else -}}
+<!-- TODO(author): copy for the empty state. -->
+<p class="intro">No new posts yet.</p>
+{{- /if }}
+<p><a href="/archive">Archive: {{ legacyCount }} older posts, 2009–2014 →</a></p>

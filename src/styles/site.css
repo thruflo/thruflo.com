@@ -70,7 +70,7 @@ Class contract for layouts (Vento) and the legacy importer:
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --measure: 66ch;
-  --breakout: max(100%, min(80ch, 100vw - 2rem));
+  --breakout: max(100%, min(50rem, 100vw - 2rem)); /* ~80ch of body text; rem, not ch, so it holds inside smaller mono <pre> */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -152,8 +152,8 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   padding-block: 1.5rem 3rem;
   border-top: 1px solid var(--divider);
   color: var(--text-2);
-  font-size: 0.875em;
 }
+.site-footer p { margin: 0; font-size: 0.875em; }
 .site-footer a { color: inherit; }
 
 /* Headings */
@@ -346,6 +346,7 @@ dl.chat dd { margin: 0; }
 .post-list a:hover { color: var(--accent-hover); text-decoration-color: var(--accent-line); }
 
 .year-group { margin-top: 2.5em; }
+.year-group .post-list { margin-bottom: 0; }
 .year-group .year {
   margin: 0 0 0.5em;
   font-size: 1em;
