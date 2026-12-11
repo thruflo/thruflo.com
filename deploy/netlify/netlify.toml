@@ -1,0 +1,34 @@
+# Netlify adapter for thruflo.com.
+#
+# Location: keep this file here and, in the Netlify UI (Site configuration >
+# Build & deploy > Build settings), leave "Base directory" EMPTY (repo root) and
+# set "Package directory" to `deploy/netlify`. Netlify looks for netlify.toml
+# in package dir, then base dir, then repo root, and resolves the paths below
+# against the base directory (the repo root). Do NOT set the base directory to
+# deploy/netlify: Netlify skips builds when nothing in the base dir changed, so
+# content edits under src/ would never deploy. (Alternative: copy this file to
+# the repo root and leave both fields empty.)
+#
+# _redirects and _headers are emitted into _site by src/redirects.page.ts.
+
+[build]
+  publish = "_site"
+  # Netlify's build image has no Deno: install the pinned version (non-TTY, so
+  # the installer does not touch shell profiles), then build.
+  command = "curl -fsSL https://deno.land/install.sh | sh -s \"v$DENO_VERSION\" && export PATH=\"$HOME/.deno/bin:$PATH\" && deno task build"
+
+[build.environment]
+  DENO_VERSION = "2.6.10"
+  # Emit `301!` (forced) in _site/_redirects: on Netlify the redirect stubs
+  # (e.g. post/<id>.html) would otherwise shadow the 301 rules. See the header
+  # of src/redirects.page.ts. Cloudflare Pages must NOT set this.
+  REDIRECTS_FORCE = "true"
+
+# www -> apex. Netlify also does this automatically when thruflo.com is the
+# primary domain and www.thruflo.com is a domain alias; this rule makes it
+# explicit and keeps the path in one hop.
+[[redirects]]
+  from = "https://www.thruflo.com/*"
+  to = "https://thruflo.com/:splat"
+  status = 301
+  force = true

@@ -9,8 +9,19 @@
  *    `.page.ts` urls are not rewritten by the `_config.ts` preprocessor, so
  *    the `.html` is added here.
  * 2. `/_redirects` (Netlify / Cloudflare Pages): `from to 301` per entry, plus
- *    the D8 splats. Not forced (`!`), so on hosts that let static files shadow
- *    rules, the stub (meta refresh) answers instead of a 301.
+ *    the D8 splats. Shadowing differs per host, so the status token does too:
+ *    - Cloudflare Pages: "Redirects are always followed, regardless of whether
+ *      or not an asset matches the incoming request" (developers.cloudflare.com
+ *      /pages/configuration/redirects). Its parser does `Number(status)` and
+ *      skips invalid lines (workers-sdk parseRedirects.ts), so `301!` would be
+ *      dropped there. Default output is therefore plain `301`.
+ *    - Netlify: "By default, you can't shadow a URL that actually exists
+ *      within the site" (docs.netlify.com/manage/routing/redirects/
+ *      rewrites-proxies#shadowing), and pretty-URL matches (`/x` -> `x.html`)
+ *      count, so the stubs would answer with a meta refresh, not a 301.
+ *      `REDIRECTS_FORCE=true` (set in deploy/netlify/netlify.toml) emits
+ *      `301!` so the rule wins over the stub.
+ *    Either way the stubs stay as the host-agnostic fallback (D7).
  * 3. `/_headers` (Netlify / Cloudflare Pages): feed content-type, long cache
  *    for fonts and media.
  * 4. `/_caddy/redirects.caddy`: `redir` lines for the Caddyfile to `import`
@@ -38,6 +49,9 @@ const HEADERS = `/rss
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 `;
+
+// Netlify only (see header): force rules over the shadowing stub files.
+const FORCE = Deno.env.get("REDIRECTS_FORCE") === "true";
 
 const stubUrl = (from: string) => from.endsWith(".html") ? from : `${from}.html`;
 
@@ -67,7 +81,7 @@ export default function* ({ redirects }: { redirects: Redirect[] }) {
   const all = [...redirects, ...SPLATS];
   yield {
     url: "/_redirects",
-    content: all.map((r) => `${r.from} ${r.to} ${r.status}`).join("\n") + "\n",
+    content: all.map((r) => `${r.from} ${r.to} ${r.status}${FORCE ? "!" : ""}`).join("\n") + "\n",
   };
   yield { url: "/_headers", content: HEADERS };
   yield {

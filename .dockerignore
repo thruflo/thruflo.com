@@ -1,0 +1,12 @@
+# Docker build context for deploy/railway/Dockerfile. The build needs only
+# deno.json, deno.lock, _config.ts, src/ and deploy/railway/Caddyfile.
+# src/archive and src/media are committed, so legacy/ and scripts/ (import,
+# media fetch, check) are not needed at build time.
+.git
+.DS_Store
+_site
+legacy
+scripts
+deploy/netlify
+PLAN.md
+README.md
