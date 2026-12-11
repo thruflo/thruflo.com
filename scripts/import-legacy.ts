@@ -321,6 +321,80 @@ function fixMedia(html: string, ctx: Ctx): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+// OVERRIDES — per-post manual fix-ups (T1.3, migration-spec §8). Run after the generic fix-ups,
+// on HTML (before toMarkdownSafe). Each edit asserts its exact match count, so a change in the
+// source or in an earlier fix-up fails the import loudly instead of silently skipping the fix.
+// Resolutions and author questions: scripts/t1.3-resolutions.md.
+
+function edit(html: string, ctx: Ctx, re: RegExp, to: string | ((...m: string[]) => string), expect: number, why: string): string {
+  const n = [...html.matchAll(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"))].length;
+  if (n !== expect) throw new Error(`${ctx.id}: override "${why}" matched ${n}×, expected ${expect}`);
+  note(ctx.id, `T1.3: ${why}${expect > 1 ? ` (×${expect})` : ""}`);
+  // deno-lint-ignore no-explicit-any
+  return html.replace(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"), to as any);
+}
+
+const OVERRIDES: Record<string, (html: string, ctx: Ctx) => string> = {
+  // Nested <figure> inside <figure><a>: drop the inner Tumblr wrapper, link only the image and
+  // move the <figcaption> out of the <a> so it is a direct child of the figure.
+  "56330542825": (h, ctx) =>
+    edit(
+      h,
+      ctx,
+      /<figure><a href="([^"]*)">\s*<figure class="tmblr-full">(<img [^>]*>)<\/figure>(<figcaption>[\s\S]*?<\/figcaption>)<\/a>\s*<\/figure>/,
+      (_, href, img, cap) => `<figure><a href="${href}">${img}</a>${cap}</figure>`,
+      3,
+      "un-nested <figure> inside <figure><a>",
+    ),
+  // <figure> inside <a> inside <p>: turn inside out → <figure><a><img></a></figure>.
+  "10442291777": (h, ctx) =>
+    edit(
+      h,
+      ctx,
+      /<p><a href="([^"]*)">\s*<figure class="tmblr-full">(<img [^>]*>)<\/figure><\/a><\/p>/,
+      (_, href, img) => `<figure class="tmblr-full"><a href="${href}">${img}</a></figure>`,
+      1,
+      "<p><a><figure> → <figure><a>",
+    ),
+  // Lost pull.jpg had no alt text, so the placeholder caption showed the raw Amazon URL as its
+  // label. Keep the link; label it by host instead (no new descriptive copy).
+  "7115413149": (h, ctx) =>
+    edit(
+      h,
+      ctx,
+      /<figcaption>Image lost: <a href="(http:\/\/www\.amazon\.com\/Power-Pull-Smartly-Things-Motion\/dp\/0465019358)">http:\/\/www\.amazon\.com\/[^<]*<\/a><\/figcaption>/,
+      (_, href) => `<figcaption>Image lost (it linked to <a href="${href}">amazon.com</a>)</figcaption>`,
+      1,
+      "lost pull.jpg caption labelled by host, not raw URL",
+    ),
+  // Link to the pre-Tumblr Squarespace post (thruflo.com/wrong-problems/…): on this domain it would
+  // be a self-inflicted 404, and Wayback has no capture of the page. Unlink; keep the word.
+  "921673055": (h, ctx) =>
+    edit(
+      h,
+      ctx,
+      /<a href="http:\/\/thruflo\.com\/wrong-problems\/2009\/10\/25\/espra-trustmap\.html">(vapourware)<\/a>/,
+      (_, text) => text,
+      1,
+      "dead /wrong-problems/ link unlinked (text kept)",
+    ),
+  // Reblog was truncated by Tumblr ("Twitter is a…"). Keep the excerpt verbatim; add a note
+  // pointing at the Wayback capture of the full source entry (verified 200, 2016-11-06).
+  "19444400150": (h, ctx) =>
+    edit(
+      h,
+      ctx,
+      /(<p>Twitter is a&hellip;<\/p><\/blockquote>)/,
+      (_, bq) =>
+        `${bq}\n\n<p class="note">The reblogged entry above was cut short in the original post. ` +
+        `<a href="https://web.archive.org/web/20161106205019/http://newschallenge1.tumblr.com/post/19403476217/beliveat">` +
+        `Read the full entry on the Internet Archive</a>.</p>`,
+      1,
+      "truncated reblog: note + Wayback link to full entry",
+    ),
+};
+
+// ---------------------------------------------------------------------------------------------
 // markdown-it safety (see header)
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
@@ -461,6 +535,7 @@ async function buildPost(p: RawPost, man: Record<string, any>, ctx: Ctx): Promis
   body = await fixGists(body, ctx);
   body = fixSlideshare(body, ctx, body);
   body = fixGtQuotes(body, ctx);
+  if (OVERRIDES[id]) body = OVERRIDES[id](body, ctx);
   if (/href="#actions"/.test(body) && !/\sid="actions"/.test(body)) throw new Error(`${id}: #actions target missing`);
   if (/<script\b/i.test(body)) throw new Error(`${id}: <script> left in body`);
   body = toMarkdownSafe(body, ctx);
@@ -500,6 +575,7 @@ async function main() {
   if (ids.length !== manifest.length || ids.some((i) => !byId.has(i))) {
     throw new Error(`XML ids (${ids.length}) != manifest ids (${manifest.length})`);
   }
+  for (const k of Object.keys(OVERRIDES)) if (!byId.has(k)) throw new Error(`OVERRIDES: unknown post id ${k}`);
 
   let media: Record<string, string> | null = null;
   try {

@@ -15,7 +15,7 @@ tags: []
 
 <p>There is a wealth of advice to be had on how to run a startup.  However, it all tends to presuppose that you have one.</p>
 
-<p><a href="http://www.startuplessonslearned.com/2008/09/lean-startup.html">Agile development</a> is all very well.  When you have a development team.  <a href="http://steveblank.com/2010/02/25/customer-development-for-web-startups/">Customer development</a> is all very well.  Unless you&rsquo;re building a sales roadmap for <a href="http://thruflo.com/wrong-problems/2009/10/25/espra-trustmap.html">vapourware</a>.</p>
+<p><a href="http://www.startuplessonslearned.com/2008/09/lean-startup.html">Agile development</a> is all very well.  When you have a development team.  <a href="http://steveblank.com/2010/02/25/customer-development-for-web-startups/">Customer development</a> is all very well.  Unless you&rsquo;re building a sales roadmap for vapourware.</p>
 
 <p>In the beginning, in the lonely days at burn rate zero (when there&rsquo;s nothing to burn) the objective must be to attain <em>execution speed</em>.</p>
 

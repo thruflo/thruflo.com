@@ -23,7 +23,7 @@ tags: ["strategy", "pull", "London Creative Labs"]
 
 <p>The conversation, largely steered by <a href="https://twitter.com/#!/gl0ria">Gloria Charles</a>, ranged across topics, including outreach and communication.  Part of the challenge is to engage people on the ground and part is to show the world there is a better way to create work.  To deliver on the second part, Mamading and Sophia need to develop <strong>pull</strong>.</p>
 
-<figure class="lost"><figcaption>Image lost: <a href="http://www.amazon.com/Power-Pull-Smartly-Things-Motion/dp/0465019358">http://www.amazon.com/Power-Pull-Smartly-Things-Motion/dp/0465019358</a></figcaption></figure>
+<figure class="lost"><figcaption>Image lost (it linked to <a href="http://www.amazon.com/Power-Pull-Smartly-Things-Motion/dp/0465019358">amazon.com</a>)</figcaption></figure>
 
 <p>They need to build a profile and following to benefit from the acceleration and serendipity provided by people, organisations, clients and funders seeking them out and - here&rsquo;s the real point - <em>so does everybody else</em>.  London Creative Labs is a great illustration of a general truth.</p>
 
