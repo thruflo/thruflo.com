@@ -9,9 +9,24 @@
 	root * {$SITE_ROOT:_site}
 	encode zstd gzip
 
-	# /rss is an extensionless file; serve it as RSS.
-	@rss path /rss
+	# Real 301s from src/_data/redirects.json (D7) plus /tagged/*, /page/* (D8),
+	# generated at build time by src/redirects.page.ts. Relative import paths
+	# resolve against this Caddyfile's directory; override with
+	# CADDY_REDIRECTS (absolute path) when _site lives elsewhere (e.g. Docker).
+	# `redir` sorts before try_files/file_server, so it beats the HTML stubs.
+	import {$CADDY_REDIRECTS:../../_site/_caddy/redirects.caddy}
+
+	# Host adapter files emitted into _site: not public on Caddy.
+	@internal path /_redirects /_headers /_caddy/*
+	error @internal 404
+
+	# /rss is an extensionless file; serve it (and the rss.xml alias) as RSS.
+	@rss path /rss /rss.xml
 	header @rss Content-Type "application/rss+xml; charset=utf-8"
+
+	# Long cache for static assets (mirrors _site/_headers).
+	@immutable path /fonts/* /media/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
 
 	# Canonical URLs have no trailing slash: /x is served from x.html (D3).
 	try_files {path} {path}.html {path}/index.html
