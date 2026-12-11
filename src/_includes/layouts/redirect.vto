@@ -1,0 +1,19 @@
+{{# Redirect stub (D7). Page data: `to` = target path (e.g. /post/<id>/<slug>). Standalone, no chrome. #}}
+{{- set target = to |> url(true) -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Moved</title>
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+  <link rel="canonical" href="{{ target }}">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/styles/site.css">
+</head>
+<body>
+  <main id="main" class="site-main wrap">
+    <p>Moved to <a href="{{ target }}">{{ target }}</a>.</p>
+  </main>
+</body>
+</html>

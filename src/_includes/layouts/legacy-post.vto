@@ -1,0 +1,57 @@
+---
+layout: layouts/base.vto
+og_type: article
+---
+{{#
+  Legacy Tumblr post. Page data: title, date (UTC), legacy: {id, type, slug, format}, tags,
+  plus per type (all optional; rendered only if present):
+    link:         link_url (or link)  -> h1 links out (.link-out ↗); body = description
+    quote:        quote_text (HTML; else the body is expected to start with <blockquote>), quote_source (HTML)
+    conversation: conversation [{label|name, phrase|text|line}] -> dl.chat (skipped if body already has one)
+    video:        video (embed HTML string, or {url|html|embed}) / video_url; body = caption
+    photo/regular: body only
+#}}
+{{- set type = (legacy && legacy.type) || "regular" -}}
+{{- set d = new Date(date) -}}
+{{- set ymd = d.toISOString().slice(0, 10) -}}
+{{- set monthYear = d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) -}}
+{{- set heading = title || (legacy && legacy.slug ? legacy.slug.replaceAll("-", " ") : `Post from ${ymd}`) -}}
+{{- set href = link_url || link -}}
+{{- set lines = Array.isArray(conversation) ? conversation : [] -}}
+{{- set body = String(content || "") -}}
+{{- set embed = typeof video === "string" ? video : (video && (video.html || video.embed)) -}}
+{{- set videoLink = (video && typeof video === "object" && video.url) || video_url -}}
+<article class="post post-{{ type }}">
+  <header class="post-header">
+    <!-- TODO(author): banner copy -->
+    <p class="legacy-banner">Archived post from {{ monthYear }}, originally published on my old Tumblr. Preserved as written; links may have rotted.</p>
+    {{ if type === "link" && href -}}
+    <h1 class="post-title"><a class="link-out" href="{{ href |> escape }}">{{ heading |> escape }}</a></h1>
+    {{ else -}}
+    <h1 class="post-title">{{ heading |> escape }}</h1>
+    {{ /if -}}
+    <p class="post-meta"><time datetime="{{ ymd }}">{{ ymd }}</time></p>
+  </header>
+  <div class="prose">
+    {{ if type === "quote" && quote_text -}}
+    <blockquote>{{ quote_text }}</blockquote>
+    {{ /if -}}
+    {{ if (type === "conversation" || type === "chat") && lines.length && !body.includes('class="chat"') -}}
+    <dl class="chat">
+      {{ for line of lines -}}
+      <dt>{{ String(line.name ?? line.label ?? "").replace(/:\s*$/, "") |> escape }}</dt>
+      <dd>{{ String(line.phrase ?? line.text ?? line.line ?? "") |> escape }}</dd>
+      {{ /for -}}
+    </dl>
+    {{ /if -}}
+    {{ if type === "video" && embed && !body.includes(embed) -}}
+    <div class="video">{{ embed }}</div>
+    {{ else if type === "video" && videoLink && !body.includes(videoLink) -}}
+    <p class="note">The original video embed no longer works. <a href="{{ videoLink |> escape }}">View it at its source</a>.</p>
+    {{ /if -}}
+{{ body }}
+    {{ if type === "quote" && quote_source && !body.includes("quote-source") -}}
+    <div class="quote-source">{{ quote_source }}</div>
+    {{ /if -}}
+  </div>
+</article>

@@ -56,6 +56,7 @@ site.preprocess((pages) => {
 // Static assets, copied as-is.
 site.copy("styles");
 site.copy("fonts");
+site.ignore("fonts/README.md");
 site.copy("media");
 site.copy("favicon.ico");
 site.copy("og-default.png");

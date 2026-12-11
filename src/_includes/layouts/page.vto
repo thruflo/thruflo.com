@@ -1,0 +1,11 @@
+---
+layout: layouts/base.vto
+---
+<article class="page">
+  {{ if title -}}
+  <h1 class="page-title">{{ title |> escape }}</h1>
+  {{ /if -}}
+  <div class="prose">
+{{ content }}
+  </div>
+</article>

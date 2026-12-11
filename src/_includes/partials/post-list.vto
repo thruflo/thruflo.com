@@ -1,0 +1,18 @@
+{{#
+  One line per post. Invoke:
+    {{ include "partials/post-list.vto" { posts: search.pages("...", "date=desc"), monthAnchors: false } }}
+  posts: page data objects (need date, canonical, title; legacy.type/legacy.slug optional).
+  monthAnchors: true -> id="yYYYY-MM" on the first <li> of each month (archive).
+  Dates are formatted in UTC.
+#}}
+<ul class="post-list">
+{{ for i, post of posts -}}
+  {{- set ymd = post.date ? new Date(post.date).toISOString().slice(0, 10) : "" }}
+  {{- set prev = i > 0 ? posts[i - 1] : null }}
+  {{- set prevYm = prev && prev.date ? new Date(prev.date).toISOString().slice(0, 7) : "" }}
+  {{- set anchor = monthAnchors && ymd && ymd.slice(0, 7) !== prevYm ? `y${ymd.slice(0, 7)}` : "" }}
+  {{- set isLink = post.legacy && post.legacy.type === "link" }}
+  {{- set label = post.title || (post.legacy && post.legacy.slug ? post.legacy.slug.replaceAll("-", " ") : "Untitled") }}
+  <li{{ if anchor }} id="{{ anchor }}"{{ /if }}{{ if isLink }} class="is-link"{{ /if }}><time class="date" datetime="{{ ymd }}">{{ ymd }}</time> <a href="{{ post.canonical }}">{{ label |> escape }}</a></li>
+{{ /for -}}
+</ul>
