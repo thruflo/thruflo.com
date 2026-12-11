@@ -16,6 +16,7 @@
  *   `canonical` equals `url`.
  */
 import lume from "lume/mod.ts";
+import hljs from "lume/deps/highlight.ts";
 
 // Legacy fidelity (D6): raw HTML passes through, no smart quotes, no autolinks.
 const markdown = {
@@ -79,6 +80,42 @@ site.preprocess((_pages, allPages) => {
     }
   }
   if (errors.length) throw new Error(`D2 URL collision:\n  ${[...new Set(errors)].join("\n  ")}`);
+});
+
+// Build-time syntax highlighting (PLAN §6): highlight.js (the version Lume's
+// code_highlight plugin pins) emits `hljs-*` spans styled in site.css. No
+// client JS, no theme download.
+// - Only `<pre><code class="language-x">` blocks are highlighted. Auto-detection
+//   on unlabelled legacy blocks (configs, prose snippets) guesses wrong, so
+//   those stay plain.
+// - String-level, not Lume's code_highlight plugin: that plugin touches
+//   `page.document` on every HTML page, which re-serialises all 280 pages
+//   through the DOM (entities, attribute and void-tag syntax change). This only
+//   rewrites the bytes inside matching blocks. Text content is unchanged.
+const CODE_BLOCK = /<pre><code class="([^"]*\blanguage-([\w-]+)[^"]*)">([\s\S]*?)<\/code><\/pre>/g;
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const decodeCode = (s: string, where: string) =>
+  s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    const hex = /^#x/i.test(e);
+    if (e[0] === "#") return String.fromCodePoint(parseInt(e.slice(hex ? 2 : 1), hex ? 16 : 10));
+    if (e in NAMED) return NAMED[e];
+    throw new Error(`highlight: unsupported entity ${m} in code block (${where})`);
+  });
+site.process([".html"], (pages) => {
+  for (const page of pages) {
+    const html = page.text;
+    if (!html.includes("language-")) continue;
+    page.text = html.replace(CODE_BLOCK, (all, cls: string, lang: string, body: string) => {
+      if (body.includes("<")) return all; // already marked up; leave alone
+      if (!hljs.getLanguage(lang)) {
+        console.warn(`highlight: unknown language "${lang}" in ${page.outputPath}`);
+        return all;
+      }
+      const code = decodeCode(body, page.outputPath);
+      const out = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+      return `<pre><code class="hljs ${cls}">${out}</code></pre>`;
+    });
+  }
 });
 
 // Static assets, copied as-is.

@@ -15,7 +15,7 @@ tags: ["security", "phone hacking"]
 
 <p>Yes, the media need the book thrown at them (and, <a href="http://www.huffingtonpost.co.uk/2011/07/06/watch-hugh-grant-on-phone_n_891034.html">as HUGE says</a> it&rsquo;s not just one tabloid but all of them).  But how on earth were the voicemails accessed in the first place?</p>
 
-<div class="video"><iframe style="margin: 0.5em 0em" width="512" height="308" src="https://www.youtube-nocookie.com/embed/OoJHP-zQAuA" frameborder="0" allowfullscreen loading="lazy"></iframe></div>
+<div class="video"><iframe style="margin: 0.5em 0em" width="512" height="308" src="https://www.youtube-nocookie.com/embed/OoJHP-zQAuA" allowfullscreen loading="lazy" title="YouTube video player"></iframe></div>
 
 <p>The phone companies <a href="http://www.bbc.co.uk/news/magazine-14044499">left the back door open</a>, effectively issuing everyone with a default password of 1234.  If I did that as a web developer, I&rsquo;d be hung out to dry.  There&rsquo;s no question that it was calculated incompetence: the sales team <a href="http://www.youtube.com/watch?v=wvsboPUjrGc">shouted down</a> the head of security.</p>
 

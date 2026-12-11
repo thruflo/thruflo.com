@@ -13,7 +13,7 @@ legacy:
 tags: []
 ---
 
-<div class="video"><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/Mlt6kaNjoeI" frameborder="0" allowfullscreen loading="lazy"></iframe></div>
+<div class="video"><iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/Mlt6kaNjoeI" allowfullscreen loading="lazy" title="YouTube video player"></iframe></div>
 
 <p>Alastair Pavan from <a href="http://wikihouse.cc">WikiHouse</a> often quotes John Maynard Keynes as saying:</p>
 
@@ -30,7 +30,7 @@ in London last night. The exhibition itself is exceptionally well curated by Ale
 Newson: putting the new developments in a whole range of manufacturing sectors in
 context, both relatively and historically.</p>
 
-<figure><a href="http://designmuseum.org/exhibitions/2013/the-future-is-here"><img src="/media/legacy/56330542825/Screen-shot-2013-07-24-at-12.40.42.png" style="max-width: 560px"/></a><figcaption>The &ldquo;Future is Here&rdquo; sign at the Design Museum.</figcaption></figure>
+<figure><a href="http://designmuseum.org/exhibitions/2013/the-future-is-here"><img src="/media/legacy/56330542825/Screen-shot-2013-07-24-at-12.40.42.png" style="max-width: 560px" alt=""/></a><figcaption>The &ldquo;Future is Here&rdquo; sign at the Design Museum.</figcaption></figure>
 
 <p>What connects all these future manufacturing technologies is their ability to
 be digitally driven and to manufacture at the edge of the graph, rather than
@@ -50,7 +50,7 @@ the edge of the network. No matter whether they&rsquo;re operating a numerically
 controlled drill bit or a sewing machine. This is something I know well from 
 my work building OpenDesk.</p>
 
-<figure><a href="https://www.opendesk.cc"><img src="/media/legacy/56330542825/OpenDesk.cc-Community-Wall.png" style="max-width: 600px"/></a><figcaption>Community Wall on the OpenDesk website.</figcaption></figure>
+<figure><a href="https://www.opendesk.cc"><img src="/media/legacy/56330542825/OpenDesk.cc-Community-Wall.png" style="max-width: 600px" alt=""/></a><figcaption>Community Wall on the OpenDesk website.</figcaption></figure>
 
 <p><a href="https://www.opendesk.cc">OpenDesk</a> is a small, deliberately constrained range
 of simple furniture that can be made using a CNC machine. The designs are
@@ -62,7 +62,7 @@ found out that the <a href="http://www.madeonjupiter.com/lifting-the-lid-on-spok
 designs and parameterised them. Parameterisation is where a design is modelled
 using logical rules so that it can adapt to changing dimensions, e.g.: &ldquo;make the legs 90% of the height of the table&rdquo; or &ldquo;if the table needs to support 100kg, then double the thickness of the legs&rdquo;.</p>
 
-<figure><a href="http://www.spokecreator.com/#spoke/Opendesk"><img src="/media/legacy/56330542825/opendesk_spokecreator_grab.jpg" style="max-width: 600px"/></a><figcaption>Parametised OpenDesk design on Spoke Creator.</figcaption></figure>
+<figure><a href="http://www.spokecreator.com/#spoke/Opendesk"><img src="/media/legacy/56330542825/opendesk_spokecreator_grab.jpg" style="max-width: 600px" alt=""/></a><figcaption>Parametised OpenDesk design on Spoke Creator.</figcaption></figure>
 
 <p>Now, whilst many designs are mastered in this way within design studios (on
 expensive proprietary software), very few are exposed in this way to consumers
@@ -98,7 +98,7 @@ Once you have digital designs and post-purchase manufacture, this is &ldquo;just
 However, in this age, it isn&rsquo;t about the designer encoding the variety into
 their application. It&rsquo;s about the ecosystem.</p>
 
-<figure><img src="/media/legacy/56330542825/tumblr_inline_pk0rmxwfLi1qbuf8b_540.png" style="max-width: 600px"/><figcaption>Instagram filters&hellip; applied to the real world.</figcaption></figure>
+<figure><img src="/media/legacy/56330542825/tumblr_inline_pk0rmxwfLi1qbuf8b_540.png" style="max-width: 600px" alt=""/><figcaption>Instagram filters&hellip; applied to the real world.</figcaption></figure>
 
 <p>Apply filters and effects, Instagram style. Open source your surface texture
 library. Run your application through a <a href="http://en.wikipedia.org/wiki/Middleware">middleware pipeline</a>. Think WSGI and Yahoo Pipes. These are not new architecture concepts. In web development, <em>obviously</em>

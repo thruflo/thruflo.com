@@ -1,5 +1,7 @@
 # thruflo.com rebuild — plan & status
 
+**STATUS: DONE (2026-12-10).** All §7 tasks ticked; `deno task build && deno task check` → `check: 1602 passed, 0 failed`. Remaining items are author decisions in §8. Nothing pushed; work is on branch `rebuild`.
+
 Single source of truth for the rebuild. The `/loop` reads this file, does the next unchecked task, verifies it, ticks it, appends to the Status log, and commits. Restartable at any point.
 
 ## 0. Conclusion (what we're building)
@@ -9,7 +11,8 @@ A static, dark-only, typography-first blog at thruflo.com, built with **Lume 3 (
 - **Home (`/`)** lists new posts. **Archive (`/archive`)** lists the 62 Tumblr posts from 2009–2014 behind a short note saying what they are.
 - **Every old URL keeps working.** `/post/<id>/<slug>` serves the page with a 200 and no trailing slash. `/post/<id>`, old slugs, `/amp`, pre-Tumblr URLs and `/archive/<yyyy>/<m>` all redirect.
 - **One RSS feed at `/rss`** holds the latest 20 posts, old and new mixed. Legacy items keep their exact Tumblr GUIDs, so existing subscribers (including the FeedBurner proxy) don't get re-flooded.
-- The build output is **plain static files**. Thin adapters cover Netlify/Cloudflare (`_redirects`, `_headers`) and Railway (Caddy + Dockerfile). The site never depends on a host.
+- Code blocks with an explicit `language-*` class get build-time highlight.js spans (a small processor in `_config.ts`, not Lume's `code_highlight` plugin, which rewrote 225/280 files).
+- The build output is **plain static files**. Thin adapters cover Netlify/Cloudflare (`_redirects`, `_headers`; plain `301` for Cloudflare, `301!` on Netlify via `REDIRECTS_FORCE`) and Railway (Caddy + Dockerfile). The site never depends on a host.
 
 ## 1. Decisions (locked unless the user says otherwise)
 
@@ -142,12 +145,12 @@ Tokens (start here; tune by eye in the browser and log changes):
 
 ### M5 — Verification
 - [x] **T5.1** `scripts/check.ts`: assert every §4 row against `_site` (file existence and stub targets) **and** against a running Caddy preview (status codes, no-redirect 200s for canonical URLs, `/rss` content-type). Also check internal links and the banned-hosts grep. Exit non-zero on any failure. **Verify:** `deno task build && deno task check` is green; paste the summary line into the Status log.
-- [ ] **T5.2** Spot-validate HTML (e.g. `deno run npm:html-validate` on a sample) and feed (well-formed XML + required elements). Fix issues.
+- [x] **T5.2** Spot-validate HTML (e.g. `deno run npm:html-validate` on a sample) and feed (well-formed XML + required elements). Fix issues.
 
 ### M6 — Deploy-readiness (agnostic)
 - [x] **T6.1** `deploy/railway/Dockerfile` (multi-stage: Deno build → Caddy serve `_site`) + `Caddyfile` (`try_files {path} {path}.html {path}/index.html`, redirects from the map, `/rss` header, 404 handling, www→apex). `deploy/netlify/netlify.toml` (build cmd with Deno, publish `_site`). **Verify:** `docker build` if Docker is available, else `caddy run` locally against `_site` (that's already what `check` uses).
 - [x] **T6.2** `README.md`: dev/build/check commands, how to write a post (frontmatter, drafts, images in `src/media/<slug>/`), deploy on Netlify, Railway or any static host, and a **DNS cutover checklist**: keep the Tumblr blog alive until cutover; after the DNS switch run `check` against production; confirm `/rss` and the FeedBurner URL; www→apex; Search Console sitemap resubmit.
-- [ ] **T6.3** Final pass: re-run the full check, update §0 if reality diverged, list remaining `TODO(author)` items in §8, and mark the plan **DONE**.
+- [x] **T6.3** Final pass: re-run the full check, update §0 if reality diverged, list remaining `TODO(author)` items in §8, and mark the plan **DONE**.
 
 ## 8. Open questions / author TODOs (loop appends; user resolves)
 
@@ -156,6 +159,10 @@ Tokens (start here; tune by eye in the browser and log changes):
 - Pre-Tumblr content (2009 blog, Squarespace `/legacy/`, `/wrong-problems/`, `/london/`): most posts survive only in Wayback (`legacy/research/url-inventory.md` §b). Out of scope for v1. Resurrect later?
 - Old `/about` and `/recommendations` text recovered in `legacy/research/wayback/`. Not republished.
 - T1.3 author questions (detail: `scripts/t1.3-resolutions.md`): (a) originals of the 6 LOST images (posts 13978467678, 7115413149 ×2, 5665958762, 548437735, 546581363)? (b) 921673055: relink "vapourware" to the Wayback copy of the 2010 index page (dead `/wrong-problems/` link removed)? (c) 19444400150 (truncated excerpt): inline the full Wayback text instead of the linking note; is the note wording OK? (d) 711528353, 1058182569: embed SlideShare's modern iframe (third-party code) instead of link + note?
+- `TODO(author)` markers outside the archive: `src/_data/site.ts` (site description, also shown as the RSS channel description), `src/index.vto` (empty-state line), `src/archive.vto` (intro note), `src/about.md`, `src/_includes/layouts/legacy-post.vto` (banner copy), `src/posts/the-engines-are-coming.md` (`description`; still `draft: true` — flip to publish).
+- Alt text: 19 html-validate errors remain, all image-only links with empty `alt` in 8 legacy posts. Needs author-written alt text (add via import OVERRIDES).
+- Not verified on real infrastructure: `docker build` (Docker daemon was stopped), a real Netlify deploy (Package directory `deploy/netlify`), Deno in Cloudflare Pages' build image.
+- Minor: 3 inlined gists differ from `legacy/research/gists/` in trailing whitespace only (T5.2 finding; T1.1 reported byte-match). Harmless; tidy if wanted.
 - Ideas (post-v1): per-post OG images, `/feed.xml` alias, privacy-friendly analytics.
 
 ## 9. Research artefacts (read on demand; don't load wholesale)
@@ -196,3 +203,5 @@ Tokens (start here; tune by eye in the browser and log changes):
 - 2026-12-10 — T5.1 done. `scripts/check.ts`: expected redirects derived from the contract (manifest + §4 lists + 26 months from date_gmt), then compared with redirects.json. Phase A = every §4 row on `_site` (canonicals, stubs + targets, anchors, feed + GUIDs, autodiscovery, `_redirects`/`_headers`, internal links, banned hosts). Phase B = live Caddy on free port (statuses, Locations, no-redirect 200s, content-types, 404), always stopped. `--base <url>` = live-only against a deployed site; `--verbose`. Evidence: `deno task build && deno task check` → **`check: 1602 passed, 0 failed`**, exit 0; fault injection caught 12 classes of breakage; Caddy emits fragment `Location: /archive#y2009-04`. Final orchestrator re-run pending after T5.2/T6.1.
 - 2026-12-10 — T6.1 done (docker build **not run**: Docker daemon stopped; used the allowed fallback). `deploy/railway/Dockerfile` (deno 2.6.10 build → caddy:2; SITE_ROOT/CADDY_REDIRECTS/PORT absolute), `.dockerignore`, `deploy/netlify/netlify.toml` (installs Deno, `REDIRECTS_FORCE=true`), Caddyfile www→apex 301. Redirect decision: Cloudflare Pages follows `_redirects` regardless of matching assets and rejects `301!` → default plain `301`; Netlify won't shadow existing files → `REDIRECTS_FORCE` emits `301!` (161 rules); stubs remain D7 fallback. Netlify: leave Base directory empty, set Package directory `deploy/netlify` (or copy toml to root). Evidence: build + `caddy validate` OK; simulated Netlify build (fake HOME) → `_redirects` 161 × `301!`; local Caddy with container env: 200s, 301s (post id/amp/pre-Tumblr/tagged), rss content-type, www → `https://thruflo.com/…` one hop, 404, `_redirects` hidden. Untested: real Netlify, real container.
 - 2026-12-10 — T6.2 done. `README.md`: intro/stack, quick start (task table, when to re-run import/media, OVERRIDES rule, icon regen), writing a post, URLs & redirects, deploy (Netlify, Cloudflare Pages, Railway, any static host), 10-item DNS cutover checklist (FeedBurner `https://feeds.feedburner.com/thruflo`), author TODOs. Evidence: all 6 `deno task` names exist; every backticked repo path `test -e` OK; build green; `deno task dev` serves `http://localhost:3000/`. Unconfirmed: Deno availability in Cloudflare Pages build image; icon deps inferred (script not re-run).
+- 2026-12-10 — T5.2 done. Build-time highlighting via a small processor in `_config.ts` (highlight.js 11.11.1, explicit `language-*` only; Lume `code_highlight` rejected: re-serialised 225/280 files). 4 gist blocks highlighted (442 spans); 12 unlabelled legacy blocks plain; text of all 16 `<pre>` unchanged. `.htmlvalidate.json` (recommended minus 4 legacy-style rules). Sample of 15 pages: 64 → 3 errors; all 225 pages: 19 errors, all empty-alt image links in 8 legacy posts (author TODO). Fixes: `<!DOCTYPE html>` in base/redirect layouts; import adds `alt=""` to 4 alt-less images, YouTube iframes get `title`, drop `frameborder`. Feed re-validated (xmllint OK, 20 items, 20/20 GUIDs match).
+- 2026-12-10 — T6.3 done (orchestrator). `rm -rf _site && deno task build` → 280 files; `deno task check` → **`check: 1602 passed, 0 failed`**, exit 0; no Caddy left running. `deno task import` re-run → no drift vs T5.2 output. Draft source sha256 still `7f2cfc6e…516d3`, body diff empty. §0 updated (highlighting, Netlify `301!`); §8 updated with TODO(author) locations, alt-text, unverified infra. **Plan DONE.**

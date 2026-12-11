@@ -133,6 +133,7 @@ function setAttr(tag: string, name: string, value: string): string {
   return tag.replace(/\s*(\/?)>$/, ` ${name}="${value}"$1>`);
 }
 const dropDataOrig = (tag: string) => tag.replace(/\sdata-orig-[a-z-]+="[^"]*"/g, "");
+const ensureAlt = (tag: string) => (getAttr(tag, "alt") === undefined ? setAttr(tag, "alt", "") : tag);
 
 const warnings: string[] = [];
 const notes: Map<string, string[]> = new Map();
@@ -237,7 +238,7 @@ function fixSlideshare(html: string, ctx: Ctx, context: string): string {
   );
 }
 
-/** §4.4 YouTube → https youtube-nocookie, loading=lazy, wrapped in <div class="video">. */
+/** §4.4 YouTube → https youtube-nocookie, loading=lazy, title, no frameborder, wrapped in <div class="video">. */
 function fixYouTube(html: string, ctx: Ctx): string {
   return html.replace(/(?:<p>\s*)?(<iframe\b[^>]*>)\s*<\/iframe>(?:\s*<\/p>)?/g, (all, open: string) => {
     const src = getAttr(open, "src");
@@ -248,6 +249,9 @@ function fixYouTube(html: string, ctx: Ctx): string {
     }
     let tag = setAttr(open, "src", `https://www.youtube-nocookie.com/embed/${m[1]}${m[2]}`);
     tag = setAttr(tag, "loading", "lazy");
+    // a11y: iframes need an accessible name (YouTube's own default); frameborder is obsolete (CSS sets border: 0).
+    if (getAttr(tag, "title") === undefined) tag = setAttr(tag, "title", "YouTube video player");
+    tag = tag.replace(/\sframeborder="[^"]*"/, "");
     note(ctx.id, `YouTube ${m[1]} → youtube-nocookie, lazy`);
     return `\n\n<div class="video">${tag}</iframe></div>\n\n`;
   });
@@ -272,7 +276,8 @@ function fixMedia(html: string, ctx: Ctx): string {
     pendingOrig = undefined;
     const src = getAttr(tag, "src");
     const local = candidates.map(look).find((v) => v && v !== "LOST");
-    if (local) return dropDataOrig(setAttr(tag, "src", local));
+    // PLAN §6 a11y: images with no alt attribute get alt="" (existing alt text kept verbatim).
+    if (local) return ensureAlt(dropDataOrig(setAttr(tag, "src", local)));
     if (look(src) === "LOST") {
       const alt = decodeAttr(getAttr(tag, "alt") ?? "");
       note(ctx.id, `LOST image ${src}${alt ? ` (alt "${alt}")` : ""} → placeholder`);
