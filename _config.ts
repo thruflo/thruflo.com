@@ -128,4 +128,24 @@ site.copy("favicon.svg");
 site.copy("og-default.png");
 site.copy("robots.txt");
 
+// Dev server (`deno task dev`) only: mirror Caddy's `try_files {path}
+// {path}.html`. Without this, `/archive` hits the `archive/` directory of
+// month redirect stubs and Lume's server 301s it to `/archive/` (a 404).
+// Same for `/post/<id>` (stub file vs `post/<id>/` directory).
+site.options.server.middlewares.push(async (req, next) => {
+  const url = new URL(req.url);
+  const path = decodeURIComponent(url.pathname);
+  if ((req.method === "GET" || req.method === "HEAD") &&
+    path !== "/" && !path.endsWith("/") && !/\.[a-z0-9]+$/i.test(path)) {
+    try {
+      const info = await Deno.stat(site.dest(`${path}.html`));
+      if (info.isFile) {
+        url.pathname = `${url.pathname}.html`;
+        return next(new Request(url, req));
+      }
+    } catch { /* no such file: fall through */ }
+  }
+  return next(req);
+});
+
 export default site;

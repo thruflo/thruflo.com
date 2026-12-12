@@ -14,8 +14,9 @@
  * duplicates the pipeline and can drift; a `site.process()` hook would need
  * `_config.ts` changes and string-patching of a placeholder page.
  *
- * Drafts: Lume drops `draft: true` pages unless LUME_DRAFTS=true; we also
- * filter them explicitly so the feed never carries a draft.
+ * Drafts: follow the rest of the site. Lume drops `draft: true` pages unless
+ * LUME_DRAFTS=true (set by `deno task dev`), so the dev feed shows drafts and
+ * the production build (`deno task build`) never does.
  *
  * `.page.ts` urls are not rewritten by the `_config.ts` preprocessor, so
  * `url: "/rss"` emits the extensionless file `_site/rss`.
@@ -52,7 +53,7 @@ function absolutize(html: string): string {
 type Post = Record<string, any>;
 
 function isPost(p: Post): boolean {
-  if (p.draft === true) return false;
+  if (p.draft === true && Deno.env.get("LUME_DRAFTS") !== "true") return false;
   if (p.legacy?.id) return true;
   const path: string = p.page?.src?.path ?? "";
   return path.startsWith("/posts/");
