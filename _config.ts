@@ -5,7 +5,7 @@
  * - Content frontmatter uses extensionless urls, e.g. `url: /post/<id>/<slug>`
  *   or `url: /the-engines-are-coming`.
  * - A preprocessor (below) rewrites those to `url: <path>.html` so the build
- *   emits `_site/<path>.html` (served at `/<path>` by every host / Caddy).
+ *   emits `_site/<path>.html` (served at `/<path>` by clean-URL static hosts).
  * - The clean URL is kept in the page variable **`canonical`**. In layouts,
  *   listings, feed and sitemap ALWAYS use `canonical` (e.g. `{{ canonical }}`,
  *   `{{ post.canonical }}`), never `url` (which is the output path).
@@ -128,8 +128,8 @@ site.copy("favicon.svg");
 site.copy("og-default.png");
 site.copy("robots.txt");
 
-// Dev server (`deno task dev`) only: mirror Caddy's `try_files {path}
-// {path}.html`. Without this, `/archive` hits the `archive/` directory of
+// Dev server (`deno task dev`) only: serve `<path>.html` for extensionless `<path>`, like
+// clean-URL static hosts. Without this, `/archive` hits the `archive/` directory of
 // month redirect stubs and Lume's server 301s it to `/archive/` (a 404).
 // Same for `/post/<id>` (stub file vs `post/<id>/` directory).
 site.options.server.middlewares.push(async (req, next) => {

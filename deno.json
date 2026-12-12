@@ -6,7 +6,6 @@
     "lume": "echo \"import 'lume/cli.ts'\" | deno run -A -",
     "dev": "LUME_DRAFTS=true deno task lume -s",
     "build": "deno task lume",
-    "serve": "caddy run --config deploy/railway/Caddyfile --adapter caddyfile",
     "check": "deno run -A scripts/check.ts",
     "import": "deno run -A scripts/import-legacy.ts",
     "media": "deno run -A scripts/fetch-legacy-media.ts"

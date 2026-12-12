@@ -1,8 +1,8 @@
 // URL contract / feed / link checker (PLAN.md §4, §5, T5.1).
 //
-//   deno task check                         phase A (static, _site/) + phase B (local Caddy preview)
-//   deno task check --base https://thruflo.com   phase B only, against a live origin
-//   --verbose                               also print pass/fail counts per category
+//   deno task check                              static phase on _site/ (run after `deno task build`)
+//   deno task check --base https://thruflo.com   live HTTP phase only, against a deployed site
+//   --verbose                                    also print pass/fail counts per category
 //
 // Expectations are derived from the contract (legacy manifest + the fixed
 // lists in §4), not from whatever the build happens to emit; redirects.json
@@ -14,7 +14,6 @@ import { extract } from "lume/deps/front_matter.ts";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const SITE = `${ROOT}/_site`;
 const ORIGIN = "https://thruflo.com";
-const CADDYFILE = `${ROOT}/deploy/railway/Caddyfile`;
 const MAX_SHOWN = 30;
 
 // ---------------------------------------------------------------- results
@@ -52,7 +51,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 const rel = (p: string) => p.slice(SITE.length + 1);
 
-/** File a URL path would be served from (Caddy try_files order), or null. */
+/** File a URL path would be served from (exact, then clean URL `x.html`, then `x/index.html`), or null. */
 function resolvePath(path: string): string | null {
   let p: string;
   try {
@@ -282,7 +281,7 @@ function checkAdapters() {
     }
     const ok = (from: string, to: string) => {
       const r = rules.get(from);
-      return !!r && r[0] === to && (r[1] === undefined || r[1] === "301");
+      return !!r && r.length === 2 && r[0] === to && r[1] === "301";
     };
     for (const e of expected) assert("_redirects", ok(e.from, e.to), `${e.from} -> ${e.to} 301: got ${rules.get(e.from)?.join(" ") ?? "missing"}`);
     for (const s of ["/tagged/*", "/page/*"]) assert("_redirects", ok(s, "/archive"), `${s} -> /archive 301: got ${rules.get(s)?.join(" ") ?? "missing"}`);
@@ -391,7 +390,7 @@ function checkBanned() {
   if (!hits) assert("banned-host", true, `${files.length} files clean`);
 }
 
-// ---------------------------------------------------------------- phase B
+// ---------------------------------------------------------------- live phase (--base)
 
 async function pool<T>(xs: T[], n: number, fn: (x: T) => Promise<void>) {
   let i = 0;
@@ -406,7 +405,7 @@ async function get(base: string, path: string) {
   return { status: res.status, location: res.headers.get("location"), type: res.headers.get("content-type") ?? "", body };
 }
 
-async function phaseB(base: string, local: boolean) {
+async function phaseLive(base: string) {
   const cat = (c: string) => `live:${c}`;
   const tryGet = async (c: string, path: string) => {
     try {
@@ -452,75 +451,8 @@ async function phaseB(base: string, local: boolean) {
   const r = await tryGet("404", "/no-such-page-check-ts");
   const page404 = readText(`${SITE}/404.html`);
   if (r) {
-    const sameBody = local ? r.body === page404 : page404 !== null && titleOf(r.body) === titleOf(page404);
+    const sameBody = page404 !== null && titleOf(r.body) === titleOf(page404);
     assert(cat("404"), r.status === 404 && sameBody, `unknown path: ${r.status}, 404 page body ${sameBody ? "ok" : "mismatch"}`);
-  }
-}
-
-function freePort(): number {
-  const l = Deno.listen({ hostname: "127.0.0.1", port: 0 });
-  const port = (l.addr as Deno.NetAddr).port;
-  l.close();
-  return port;
-}
-
-async function withCaddy(fn: (base: string) => Promise<void>) {
-  let caddy: Deno.ChildProcess;
-  const port = freePort();
-  try {
-    caddy = new Deno.Command("caddy", {
-      args: ["run", "--config", CADDYFILE, "--adapter", "caddyfile"],
-      cwd: ROOT,
-      env: { SITE_ROOT: SITE, PORT: String(port) },
-      stdout: "null",
-      stderr: "piped",
-    }).spawn();
-  } catch (e) {
-    assert("live:caddy", false, `caddy not runnable (${(e as Error).message}); phase B skipped`);
-    return;
-  }
-  let log = "";
-  let exited = false;
-  const drain = (async () => {
-    const dec = new TextDecoder();
-    for await (const chunk of caddy.stderr) log = (log + dec.decode(chunk)).slice(-4000);
-  })();
-  const status = caddy.status.then((s) => {
-    exited = true;
-    return s;
-  });
-  const kill = () => {
-    try {
-      caddy.kill("SIGTERM");
-    } catch { /* already gone */ }
-  };
-  Deno.addSignalListener("SIGINT", kill);
-  try {
-    const base = `http://127.0.0.1:${port}`;
-    let ready = false;
-    for (let i = 0; i < 100 && !exited && !ready; i++) {
-      try {
-        const r = await fetch(`${base}/`, { redirect: "manual", signal: AbortSignal.timeout(1000) });
-        await r.body?.cancel();
-        ready = true;
-      } catch {
-        await new Promise((res) => setTimeout(res, 100));
-      }
-    }
-    const lastErr = log.split("\n").filter((l) => /error/i.test(l)).pop() ?? log.split("\n").filter(Boolean).pop() ?? "";
-    if (!assert("live:caddy", ready, `caddy did not become ready on :${port}${exited ? " (exited)" : ""}: ${lastErr.slice(0, 300)}`)) return;
-    await fn(base);
-  } finally {
-    kill();
-    const t = setTimeout(() => {
-      try {
-        caddy.kill("SIGKILL");
-      } catch { /* gone */ }
-    }, 3000);
-    await status;
-    clearTimeout(t);
-    await drain.catch(() => {});
-    Deno.removeSignalListener("SIGINT", kill);
   }
 }
 
@@ -528,13 +460,13 @@ async function withCaddy(fn: (base: string) => Promise<void>) {
 
 const baseIdx = Deno.args.indexOf("--base");
 const remote = baseIdx >= 0 ? Deno.args[baseIdx + 1]?.replace(/\/$/, "") : null;
-
-if (remote) {
-  await phaseB(remote, false);
-} else {
-  phaseA();
-  await withCaddy((base) => phaseB(base, true));
+if (baseIdx >= 0 && !remote?.startsWith("http")) {
+  console.log("usage: deno task check [--base https://example.com] [--verbose]");
+  Deno.exit(2);
 }
+
+if (remote) await phaseLive(remote);
+else phaseA();
 
 const failed = results.filter((r) => !r.ok);
 if (Deno.args.includes("--verbose")) {
