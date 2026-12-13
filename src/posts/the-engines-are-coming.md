@@ -60,7 +60,7 @@ Towards the end of [Once Upon a Time in the West](https://en.wikipedia.org/wiki/
 
 She looks out of the window at Harmonica. She turns to Cheyenne and asks what is he doing out there? Cheyenne replies, "he’s whittling, whittling on a piece of wood. And I’ve got a feeling that when he stops whittling, something’s gonna happen".
 
-Because what’s happening is Frank, the wild west gunslinger now working for the railroads, has figured out that he’s not a business man after all. That he’s just a man. That’s there’s something he needs to stand up and fight for.
+Because what’s happening is Frank, the wild west gunslinger now working for the railroads, has figured out that he’s not a business man after all. That he’s just a man. A gun fighter. That’s his way of life.
 
 Which is why Harmonica is outside, waiting to fight him. Cue the soaring Morricone music, daggers to the heart.
 
@@ -73,4 +73,4 @@ The days of the wild west are over. The engines are coming to our homeland. Just
   <figcaption>Frank (Henry Fonda).</figcaption>
 </figure>
 
-If you’ve been working for the man, laying the railroad, the question you need to ask is whether you’re a business person after all.
+If you’ve been working for the man, laying the railroad, the question you need to ask yourself is whether you’re a business person after all.
