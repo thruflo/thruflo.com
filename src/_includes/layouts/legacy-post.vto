@@ -25,9 +25,9 @@ og_type: article
   <header class="post-header">
     <p class="legacy-banner">Archived post from {{ monthYear }}, originally published on my old Tumblr. Preserved as written; links may have rotted.</p>
     {{ if type === "link" && href -}}
-    <h1 class="post-title"><a class="link-out" href="{{ href |> escape }}">{{ heading |> escape }}</a></h1>
+    <h1 class="post-title"><a class="link-out" href="{{ href |> esc }}">{{ heading |> esc }}</a></h1>
     {{ else -}}
-    <h1 class="post-title">{{ heading |> escape }}</h1>
+    <h1 class="post-title">{{ heading |> esc }}</h1>
     {{ /if -}}
     <p class="post-meta"><time datetime="{{ ymd }}">{{ date |> humanDate("long") }}</time></p>
   </header>
@@ -38,15 +38,15 @@ og_type: article
     {{ if (type === "conversation" || type === "chat") && lines.length && !body.includes('class="chat"') -}}
     <dl class="chat">
       {{ for line of lines -}}
-      <dt>{{ String(line.name ?? line.label ?? "").replace(/:\s*$/, "") |> escape }}</dt>
-      <dd>{{ String(line.phrase ?? line.text ?? line.line ?? "") |> escape }}</dd>
+      <dt>{{ String(line.name ?? line.label ?? "").replace(/:\s*$/, "") |> esc }}</dt>
+      <dd>{{ String(line.phrase ?? line.text ?? line.line ?? "") |> esc }}</dd>
       {{ /for -}}
     </dl>
     {{ /if -}}
     {{ if type === "video" && embed && !body.includes(embed) -}}
     <div class="video">{{ embed }}</div>
     {{ else if type === "video" && videoLink && !body.includes(videoLink) -}}
-    <p class="note">The original video embed no longer works. <a href="{{ videoLink |> escape }}">View it at its source</a>.</p>
+    <p class="note">The original video embed no longer works. <a href="{{ videoLink |> esc }}">View it at its source</a>.</p>
     {{ /if -}}
 {{ body }}
     {{ if type === "quote" && quote_source && !body.includes("quote-source") -}}

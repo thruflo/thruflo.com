@@ -172,6 +172,12 @@ site.filter("humanDate", (d: unknown, style: "full" | "long" | "medium" | "short
   return fmt.format(date);
 });
 
+// HTML escape for text and double-quoted attributes: `{{ x |> esc }}`.
+// Unlike Vento's `escape`, leaves `'` alone — `&apos;` is valid HTML5 but some
+// link-preview scrapers show it raw (OG/Twitter descriptions).
+const escMap: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+site.filter("esc", (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => escMap[c]));
+
 // Static assets, copied as-is.
 site.copy("styles");
 site.copy("fonts");
