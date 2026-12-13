@@ -1,13 +1,13 @@
 ---
 title: The engines are coming
 date: 2026-12-12
-description: "If you've been working for the man, laying the railroad, there's a decision you need to make."
+description: "If you’ve been working for the man, laying the railroad, there’s a decision you need to make."
 image: /media/the-engines-are-coming/opening-train3.jpg
 image_alt: "A train arriving at a wild west town"
 layout: layouts/post.vto
 ---
 
-As a transplant to America, I learned this year that Thanksgiving is more complex than I'd thought. I imagined it was a harvest festival but now I understand that for Native Americans, it's a day of mourning for the loss of their land and way of life.
+As a transplant to America, I learned this year that Thanksgiving is more complex than I’d thought. I imagined it was a harvest festival but now I understand that for Native Americans, it’s a day of mourning for the loss of their land and way of life.
 
 The colonizing of the wild west is something to be ashamed of. As was the behaviour of the early humans who ravaged their way through the americas when they first discovered them. Scorching the landscape, as described by Yuval Noah Harari in [Sapiens](https://en.wikipedia.org/wiki/Sapiens:_A_Brief_History_of_Humankind).
 
@@ -18,21 +18,21 @@ That was before San Francisco co-opted hacking into hustle and agents took the c
 First focused on [maths](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/) and [computing](https://www.anthropic.com/research/designing-efficient-quantum-circuits) but now increasingly targeting anything and [everything](https://github.com/emad-ii/tfp). Like science and progress itself:
 
 - [Discovery Loop raises $1.2B Seed](https://www.discoveryloop.com/blog/our-seed-round/) to build the engine of scientific discovery
-- [OpenAI's mission](https://x.com/andrewcurran_/status/2129970392949538965) is to build a fully autonomous researcher
+- [OpenAI’s mission](https://x.com/andrewcurran_/status/2129970392949538965) is to build a fully autonomous researcher
 - Google building [ScientistTwo](https://scientist-two.github.io)
 
 <figure class="inset narrow">
   <a href="https://www.discoveryloop.com">
     <img src="/media/the-engines-are-coming/discovery-loop.jpg" alt="Discovery Loop: “Our mission is straightforward: we are building AI solutions that can automatically solve important problems in machine learning, science, and engineering.”" />
   </a>
-  <figcaption>Discovery Loop's mission statement.</figcaption>
+  <figcaption>Discovery Loop’s mission statement.</figcaption>
 </figure>
 
-These engines of progress are awesome creations. They'll be in the museums of the future, alongside the ENIAC and the machines that broke Enigma. However, they're the beginning of the end for our way of life.
+These engines of progress are awesome creations. They’ll be in the museums of the future, alongside the ENIAC and the machines that broke Enigma. However, they’re the beginning of the end for our way of life.
 
 ***
 
-There's a town in the UK called Montgomery. Nestled in the shire, it's surrounded by farming country in mid-Wales. You can stand at the top of the high street and see across rooftops to glorious hills on all sides.
+There’s a town in the UK called Montgomery. Nestled in the shire, it’s surrounded by farming country in mid-Wales. You can stand at the top of the high street and see across rooftops to glorious hills on all sides.
 
 <figure class="inset">
   <a href="https://www.montgomery-wales.co.uk">
@@ -43,7 +43,7 @@ There's a town in the UK called Montgomery. Nestled in the shire, it's surrounde
 
 In its heyday, Montgomery was an engine itself, a thriving economy. Drovers brought the wool in from the hills. Drapers grew rich on the trade, building themselves Georgian town houses on [Arthur Street](https://maps.app.goo.gl/eDTEdqbQNpvNWfNaA) with iron railings and stone steps up to imposing front doors.
 
-I love this street because I'm Arthur (it's my surname). As someone with no real roots, I can walk down it and imagine that this is where I actually come from.
+I love this street because I’m Arthur (it’s my surname). As someone with no real roots, I can walk down it and imagine that this is where I actually come from.
 
 When the engines came, with the railway to nearby Hereford, the drovers and drapers all just moved on. The reason Montgomery is so beautiful is because it was abandoned right at its peak. It never sprawled. The town was frozen in time.
 
@@ -58,19 +58,19 @@ Towards the end of [Once Upon a Time in the West](https://en.wikipedia.org/wiki/
   <figcaption>Cheyenne (Jason Robards) and Jill (Claudia Cardinale) in <cite>Once Upon a Time in the West</cite>.</figcaption>
 </figure>
 
-She looks out of the window at Harmonica. She turns to Cheyenne and asks what is he doing out there? Cheyenne replies, "he's whittling, whittling on a piece of wood. And I've got a feeling that when he stops whittling, something's gonna happen".
+She looks out of the window at Harmonica. She turns to Cheyenne and asks what is he doing out there? Cheyenne replies, "he’s whittling, whittling on a piece of wood. And I’ve got a feeling that when he stops whittling, something’s gonna happen".
 
-Because what's happening is Frank, the wild west gunslinger now working for the railroads, has figured out that he's not a business man after all. That he's just a man. That's there's something he needs to stand up and fight for.
+Because what’s happening is Frank, the wild west gunslinger now working for the railroads, has figured out that he’s not a business man after all. That he’s just a man. That’s there’s something he needs to stand up and fight for.
 
 Which is why Harmonica is outside, waiting to fight him. Cue the soaring Morricone music, daggers to the heart.
 
 ***
 
-The days of the wild west are over. The engines are coming to our homeland. Just as they did to Montgomery. They're carrying a new type of intelligence. Like those early sapiens in the americas, that intelligence is going to ravage and burn through our world.
+The days of the wild west are over. The engines are coming to our homeland. Just as they did to Montgomery. They’re carrying a new type of intelligence. Like those early sapiens in the americas, that intelligence is going to ravage and burn through our world.
 
 <figure class="inset">
   <img src="/media/the-engines-are-coming/frank.jpg" alt="Frank, unshaven, with a jacket slung over his shoulder, standing in desert scrub." />
   <figcaption>Frank (Henry Fonda).</figcaption>
 </figure>
 
-If you've been working for the man, laying the railroad, the question you need to ask is whether you're a business person after all.
+If you’ve been working for the man, laying the railroad, the question you need to ask is whether you’re a business person after all.
