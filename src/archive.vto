@@ -8,7 +8,6 @@ layout: layouts/base.vto
 {{- set yearOf = (p) => new Date(p.date).getUTCFullYear() }}
 {{- set years = posts.map(yearOf).filter((y, i, a) => a.indexOf(y) === i) }}
 <h1 class="page-title">Archive</h1>
-<!-- TODO(author): archive intro note. -->
 <p class="intro">These are the {{ posts.length }} posts from my 2009–2014 Tumblr, preserved as written.</p>
 {{ for year of years -}}
 <section class="year-group" id="y{{ year }}" aria-labelledby="y{{ year }}-h">

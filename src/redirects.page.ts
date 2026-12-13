@@ -1,6 +1,6 @@
 /**
- * Redirects (D7, D8) — one source of truth: `src/_data/redirects.json`
- * (`{ from, to, status }[]`, written by `scripts/import-legacy.ts`).
+ * Redirects — one source of truth: `src/_data/redirects.json`
+ * (`{ from, to, status }[]`).
  *
  * Deploy target: Railway Websites, which compiles `_redirects` and `_headers`
  * into the release as-is. Any host that reads those two files (Netlify,
@@ -11,9 +11,9 @@
  *    extensionless `from` -> `<from>.html` (served at `<from>` by clean-URL
  *    hosts); a `from` already ending `.html` is used verbatim. `.page.ts` urls
  *    are not rewritten by the `_config.ts` preprocessor, so the `.html` is
- *    added here. The stubs are the host-agnostic fallback (D7): a meta
+ *    added here. The stubs are the host-agnostic fallback: a meta
  *    refresh + canonical if a host serves the file instead of the rule.
- * 2. `/_redirects`: `from to 301` per entry, plus the D8 splats. Plain `301`
+ * 2. `/_redirects`: `from to 301` per entry, plus the splats. Plain `301`
  *    only: Cloudflare Pages' parser does `Number(status)` and drops `301!`.
  *    (Netlify won't shadow an existing file without `!`, so there the stubs
  *    answer; the stubs still land on the right URL.)
@@ -25,7 +25,7 @@ interface Redirect {
   status: number;
 }
 
-/** D8: host-level splats only (no stubs). */
+/** Host-level splats only (no stubs). */
 const SPLATS: Redirect[] = [
   { from: "/tagged/*", to: "/archive", status: 301 },
   { from: "/page/*", to: "/archive", status: 301 },

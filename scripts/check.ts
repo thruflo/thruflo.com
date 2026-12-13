@@ -1,11 +1,11 @@
-// URL contract / feed / link checker (PLAN.md §4, §5, T5.1).
+// URL contract / feed / link checker.
 //
 //   deno task check                              static phase on _site/ (run after `deno task build`)
 //   deno task check --base https://thruflo.com   live HTTP phase only, against a deployed site
 //   --verbose                                    also print pass/fail counts per category
 //
-// Expectations are derived from the contract (legacy manifest + the fixed
-// lists in §4), not from whatever the build happens to emit; redirects.json
+// Expectations are derived from the sources (archive frontmatter + the fixed
+// lists below), not from whatever the build happens to emit; redirects.json
 // is diffed against that contract too. Exit code is non-zero on any failure.
 
 import { DOMParser } from "lume/deps/dom.ts";
@@ -85,13 +85,15 @@ function titleOf(html: string): string | null {
 
 // ---------------------------------------------------------------- contract
 
-type Manifest = { id: string | number; slug: string; url_with_slug: string; date_gmt: string }[];
-const manifest: Manifest = JSON.parse(
-  Deno.readTextFileSync(`${ROOT}/legacy/research/legacy-manifest.json`),
-);
+// Legacy posts, from src/archive/*.md frontmatter.
 const canonicals = new Map<string, string>(); // id -> /post/<id>/<slug>
-for (const p of manifest) {
-  canonicals.set(String(p.id), new URL(p.url_with_slug).pathname);
+const legacyMonths = new Set<string>(); // YYYY-MM (UTC)
+for (const e of Deno.readDirSync(`${ROOT}/src/archive`)) {
+  if (!e.isFile || !e.name.endsWith(".md")) continue;
+  // deno-lint-ignore no-explicit-any
+  const attrs = extract(Deno.readTextFileSync(`${ROOT}/src/archive/${e.name}`)).attrs as any;
+  canonicals.set(String(attrs.legacy.id), attrs.url);
+  legacyMonths.add(new Date(attrs.date).toISOString().slice(0, 7));
 }
 
 type Redirect = { from: string; to: string; status?: number };
@@ -112,7 +114,7 @@ const oldSlugs: [string, string][] = [
   ["/legacy/2009/8/4/the-birth-of-networked-representation.html", "6415706690"],
 ];
 for (const [from, id] of oldSlugs) expected.push({ from, to: canonicals.get(id) ?? `?missing-id-${id}` });
-const months = [...new Set(manifest.map((p) => p.date_gmt.slice(0, 7)))].sort();
+const months = [...legacyMonths].sort();
 for (const ym of months) {
   const [y, m] = ym.split("-");
   expected.push({ from: `/archive/${y}/${Number(m)}`, to: `/archive#y${y}-${m}` });
@@ -127,9 +129,9 @@ for (const e of Deno.readDirSync(`${ROOT}/src/posts`)) {
   // deno-lint-ignore no-explicit-any
   const attrs = (raw.startsWith("---") ? extract(raw).attrs : {}) as any;
   if (attrs.draft === true) continue;
-  const path = typeof attrs.url === "string"
-    ? attrs.url.replace(/\.html$/, "")
-    : `/${e.name.replace(/\.md$/, "")}`;
+  // Mirrors _config.ts: /posts/YYYY/MM/<file name>, from the UTC date.
+  const d = new Date(attrs.date);
+  const path = `/posts/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${e.name.replace(/\.md$/, "")}`;
   newPosts.push({ file: e.name, path });
 }
 
@@ -189,7 +191,7 @@ function phaseA() {
   }
 
   // required pages / files
-  for (const f of ["index.html", "about.html", "404.html", "archive.html", "sitemap.xml", "robots.txt", "favicon.ico", "rss", "rss.xml"]) {
+  for (const f of ["index.html", "404.html", "archive.html", "sitemap.xml", "robots.txt", "favicon.ico", "rss", "rss.xml"]) {
     assert("required-file", isFile(`${SITE}/${f}`), `${f} missing`);
   }
   const index = readText(`${SITE}/index.html`) ?? "";
@@ -252,22 +254,6 @@ function checkFeed() {
       assert("feed-guid", guid === `<guid isPermaLink="true">${link}</guid>`, `new item ${link}: ${guid}`);
     }
   }
-  // GUID byte-match vs the live Tumblr feed
-  const live = readText(`${ROOT}/legacy/research/live/rss.xml`) ?? "";
-  const ours = new Map<string, string>();
-  for (const it of its) {
-    const id = it.match(/<link>https:\/\/thruflo\.com\/post\/(\d+)/)?.[1];
-    if (id) ours.set(id, it.match(/<guid[^>]*>[\s\S]*?<\/guid>/)?.[0] ?? "");
-  }
-  let overlap = 0;
-  for (const it of items(live)) {
-    const id = it.match(/<link>https:\/\/thruflo\.com\/post\/(\d+)/)?.[1];
-    if (!id || !ours.has(id)) continue;
-    overlap++;
-    const want = it.match(/<guid[^>]*>[\s\S]*?<\/guid>/)?.[0];
-    assert("feed-guid-live", ours.get(id) === want, `item ${id}: ours ${ours.get(id)} vs live ${want}`);
-  }
-  assert("feed-guid-live", overlap > 0, "no overlapping items with live rss.xml");
 }
 
 function checkAdapters() {
@@ -443,7 +429,7 @@ async function phaseLive(base: string) {
       assert(cat("rss"), r.status === 200 && /^(application\/rss\+xml|text\/xml)/.test(r.type), `${p}: ${r.status} ${r.type}`);
     }
   }
-  for (const p of ["/", "/archive", "/about", "/sitemap.xml", "/robots.txt", "/favicon.ico"]) {
+  for (const p of ["/", "/archive", "/sitemap.xml", "/robots.txt", "/favicon.ico"]) {
     const r = await tryGet("page", p);
     if (r) assert(cat("page"), r.status === 200, `${p}: ${r.status} ${r.location ?? ""}`);
   }

@@ -3,7 +3,7 @@
     {{ include "partials/post-list.vto" { posts: search.pages("...", "date=desc"), monthAnchors: false } }}
   posts: page data objects (need date, canonical, title; legacy.type/legacy.slug optional).
   monthAnchors: true -> id="yYYYY-MM" on the first <li> of each month (archive).
-  Dates are formatted in UTC.
+  Dates: medium human format in UTC (e.g. 10 Dec 2026).
 #}}
 <ul class="post-list">
 {{ for i, post of posts -}}
@@ -13,6 +13,6 @@
   {{- set anchor = monthAnchors && ymd && ymd.slice(0, 7) !== prevYm ? `y${ymd.slice(0, 7)}` : "" }}
   {{- set isLink = post.legacy && post.legacy.type === "link" }}
   {{- set label = post.title || (post.legacy && post.legacy.slug ? post.legacy.slug.replaceAll("-", " ") : "Untitled") }}
-  <li{{ if anchor }} id="{{ anchor }}"{{ /if }}{{ if isLink }} class="is-link"{{ /if }}><time class="date" datetime="{{ ymd }}">{{ ymd }}</time> <a href="{{ post.canonical }}">{{ label |> escape }}</a></li>
+  <li{{ if anchor }} id="{{ anchor }}"{{ /if }}{{ if isLink }} class="is-link"{{ /if }}><time class="date" datetime="{{ ymd }}">{{ post.date |> humanDate("medium") }}</time> <a href="{{ post.canonical }}">{{ label |> escape }}</a></li>
 {{ /for -}}
 </ul>

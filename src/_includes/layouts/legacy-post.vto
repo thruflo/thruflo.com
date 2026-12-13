@@ -23,14 +23,13 @@ og_type: article
 {{- set videoLink = (video && typeof video === "object" && video.url) || video_url -}}
 <article class="post post-{{ type }}">
   <header class="post-header">
-    <!-- TODO(author): banner copy -->
     <p class="legacy-banner">Archived post from {{ monthYear }}, originally published on my old Tumblr. Preserved as written; links may have rotted.</p>
     {{ if type === "link" && href -}}
     <h1 class="post-title"><a class="link-out" href="{{ href |> escape }}">{{ heading |> escape }}</a></h1>
     {{ else -}}
     <h1 class="post-title">{{ heading |> escape }}</h1>
     {{ /if -}}
-    <p class="post-meta"><time datetime="{{ ymd }}">{{ ymd }}</time></p>
+    <p class="post-meta"><time datetime="{{ ymd }}">{{ date |> humanDate("long") }}</time></p>
   </header>
   <div class="prose">
     {{ if type === "quote" && quote_text -}}

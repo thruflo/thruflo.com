@@ -1,121 +1,35 @@
 # thruflo.com
 
-A static, dark-only blog by James Arthur. It holds new posts plus the 62-post Tumblr archive (2009–2014), and every old URL keeps working. The build output in `_site/` is plain files, so the site runs on any static host. It deploys to Railway Websites; generated `_redirects` and `_headers` files give real 301s there (and on any host that reads them).
+James Arthur's blog: new posts plus the 2009–2014 Tumblr archive.
 
-**Stack:** [Lume](https://lume.land) 3.2.5 on Deno 2.x, Vento layouts, TypeScript for data, feed, redirects and scripts. There's no UI framework and no client JS. The plan, decisions and build log are in `PLAN.md`.
+Static site built with [Lume](https://lume.land) on Deno.
 
-## Quick start
-
-Prerequisites: **Deno 2.x** (built and tested with 2.6.10).
-
-| Command | What it does |
-|---|---|
-| `deno task dev` | Dev server with live reload at http://localhost:3000/. **Drafts are visible** (`LUME_DRAFTS=true`). |
-| `deno task build` | Production build into `_site/`. Drafts are excluded. |
-| `deno task check` | URL-contract checker (`scripts/check.ts`), static: checks `_site/` against every PLAN.md §4 row, plus stubs, `_redirects`/`_headers`, feed and GUIDs, internal links, banned hosts. Exits non-zero on any failure. Run `build` first. |
-| `deno task check --base https://thruflo.com` | Live HTTP checks against a deployed site (production or a Railway URL): canonicals 200 with no redirect, every redirect 301/308 to its target, `/tagged/*` and `/page/*` → `/archive`, `/rss` content-type, key pages 200, unknown path 404. Needs a local `_site/` for the 404 comparison. |
-| `deno task check --verbose` | Also prints pass/fail counts per category. |
-| `deno task import` | Regenerates `src/archive/*.md` and `src/_data/redirects.json` from `legacy/tumblr-api/*.xml` (plus `scripts/media-map.json`). |
-| `deno task media` | Downloads legacy images into `src/media/legacy/<id>/` and writes `scripts/media-map.json`. Needs network; idempotent; about 1 min because it retries the dead URLs. |
-
-**When to re-run `import` / `media`:** almost never, because their output is committed. Re-run `import` after changing `scripts/import-legacy.ts`. Run `media` and then `import` only if the image map needs rebuilding.
-
-- The import is deterministic. **Never hand-edit `src/archive/*.md`**, because the next import overwrites it. Per-post fixes go in the `OVERRIDES` table in `scripts/import-legacy.ts`. Each override asserts how many matches it expects, so the import fails loudly if a fix stops applying.
-- Never edit `legacy/tumblr-api/*.xml`. It is the source of truth.
-
-**Icons:** `src/favicon.svg`, `src/favicon.ico` and `src/og-default.png` are generated, not drawn. `scripts/gen-icons.py` turns the "thruflo" text into outlines from `src/fonts/inter-var.woff2`. To regenerate:
+## Develop
 
 ```sh
-python3 -m venv /tmp/icons && /tmp/icons/bin/pip install fonttools brotli   # brotli: woff2 support
-brew install librsvg                                                     # provides rsvg-convert
-/tmp/icons/bin/python scripts/gen-icons.py . /tmp/icons/work             # args: <repo_root> <workdir>
+deno task dev      # http://localhost:3000, drafts visible
+deno task build    # production build into _site/
+deno task check    # verify URLs, redirects, feed and links in _site/
 ```
 
-## Writing a post
+`deno task check --base <url>` runs the same checks against a deployed site.
 
-1. Create `src/posts/<slug>.md`:
+## Write a post
 
-   ```yaml
-   ---
-   title: The engines are coming
-   date: 2026-12-10
-   description: "One sentence for meta/OG tags."
-   url: /the-engines-are-coming
-   layout: layouts/post.vto
-   draft: true          # visible in `deno task dev` only; remove to publish
-   ---
-   ```
+Add `src/posts/<slug>.md`:
 
-2. Put images in `src/media/<slug>/` and reference them as `/media/<slug>/<file>`. `check` fails on any broken internal link.
-3. The URL is `/<slug>`, with no trailing slash and no `.html`. **Reserved first segments:** `archive`, `about`, `rss`, `post`, `media`, `fonts`, `tagged`, `page`, `2009`, `legacy`, `404`. **The build fails** if a post uses one of these, or if its URL collides with another page.
-4. Publishing: remove `draft: true`, then `deno task build && deno task check`. The post shows up on `/`, in `/rss` (latest 20, mixed with legacy posts) and in `/sitemap.xml`.
+```yaml
+---
+title: My post
+date: 2026-12-10
+description: One sentence for search and share cards.
+layout: layouts/post.vto
+draft: true   # remove to publish
+---
+```
 
-**`canonical` vs `url`:** write the clean `url:` in frontmatter. The build rewrites `url` to the output path (`<url>.html`) and keeps the clean URL in `canonical`. Layouts, listings, the feed and the sitemap must use `canonical`, never `url`. See the header of `_config.ts`.
-
-## URLs & redirects
-
-Canonical URLs have no trailing slash. Each one is served from `<path>.html` with a 200:
-
-- `/`, `/archive`, `/about` and `/<slug>`.
-- `/post/<id>/<slug>` for the 62 legacy posts.
-
-Everything else that ever existed redirects with a 301 to its canonical:
-
-- `/post/<id>`, `/post/<id>/<slug>/amp` and 3 old slugs.
-- The 6 pre-Tumblr `/2009/…` and `/legacy/2009/…` `.html` paths.
-- `/archive/<yyyy>/<m>` → `/archive#y<yyyy>-<mm>`.
-- `/tagged/*` and `/page/*` → `/archive`. These are adapters only, with no stubs.
-
-`/rss` (and its alias `/rss.xml`) is the single feed, served as `application/rss+xml`. Legacy items keep their exact Tumblr GUIDs. **There is one source of truth:** `src/_data/redirects.json`, generated by `deno task import`. From it, `src/redirects.page.ts` emits:
-
-1. HTML stubs at each old path (meta refresh, `rel=canonical`, `noindex`): the fallback on hosts that don't apply the rules.
-2. `_site/_redirects` (plain `301` rules) and `_site/_headers` (`/rss` content-type, long cache for fonts and media).
-
-The full contract is in PLAN.md §4, and `deno task check` asserts all of it.
+It's published at `/posts/YYYY/MM/<slug>`. Put images in `src/media/<slug>/`.
 
 ## Deploy
 
-Target: **Railway Websites** (Railway's static hosting on its CDN). Railpack builds the repo; `_redirects` and `_headers` in the output are honoured as-is and compiled into the release. Limits (25 MiB/file, 1 GiB/release, 2,048 routing rules) are well clear: `_redirects` has 161 rules.
-
-- **Connect the GitHub repo** as a Website in Railway (deploys on push), or deploy from a local checkout with `railway up --website`.
-- **Build command:** `deno task build`. **Output directory:** `_site`.
-- There's no Railway config file in this repo; set the above in the service settings.
-
-**Unverified until the first deploy:**
-
-1. **Whether Railpack runs a Deno build** from `deno.json`. If it doesn't, set the build command explicitly to `deno task build` in the service settings (and check Deno is available in the build image).
-2. **Whether Railway serves `/x` from `x.html`** (clean URLs) with a 200 and no redirect to `/x/`. This is critical: the 62 legacy canonicals, `/archive`, `/about` and new posts all depend on it. Also confirm the `_redirects` rules win over the stub files at the same path (otherwise old URLs get the meta-refresh stub, not a 301).
-
-So the first thing to run after a deploy is `deno task check --base <railway-url>`. It fails loudly on both.
-
-Any other host that reads `_redirects`/`_headers` (Netlify, Cloudflare Pages) works with the same build command and output directory.
-
-## DNS cutover checklist
-
-- [ ] Keep the Tumblr blog (and its custom domain setting) alive until the switch is done and verified. It is the fallback.
-- [ ] Deploy to Railway Websites and run `deno task check --base <railway-url>`. It must exit 0 before DNS moves. Redirect targets are root-relative, so this works on the Railway URL.
-- [ ] Add `thruflo.com` and `www.thruflo.com` as custom domains on the Railway Website. Lower the DNS TTL in advance, then point the **apex and `www`** records where Railway says. Remove the Tumblr records.
-- [ ] Set up `www`→apex 301 via Railway's domain settings or Edge Rules (check Railway docs for which applies to Websites).
-- [ ] Confirm HTTPS certificates are issued for both the apex and `www`.
-- [ ] Run `deno task check --base https://thruflo.com`. It must exit 0.
-- [ ] Check `www`→apex: `curl -sI https://www.thruflo.com/archive` should return a single 301 to `https://thruflo.com/archive`.
-- [ ] Check the feed: `curl -sI https://thruflo.com/rss` should return 200 with `Content-Type: application/rss+xml`. The body should be valid RSS with ≤20 items.
-- [ ] Check FeedBurner: `https://feeds.feedburner.com/thruflo` should still pull the new `/rss`. The legacy items' GUIDs must be unchanged (`https://thruflo.com/post/<id>`), so readers don't get re-flooded. Check one reader if you can.
-- [ ] Spot-check old URLs in a browser:
-  - one `/post/<id>/<slug>` (200, no redirect)
-  - one bare `/post/<id>` (301)
-  - one `/post/<id>/<slug>/amp` (301)
-  - `/2009/04/29/its-about-actualisation.html` (301)
-  - `/archive/2012/5` (301 → `/archive#y2012-05`)
-  - an unknown path (404 page)
-- [ ] Google Search Console: verify the `thruflo.com` property (DNS TXT record), resubmit `https://thruflo.com/sitemap.xml`, and use URL inspection on a couple of legacy URLs.
-- [ ] Only then retire the Tumblr custom domain.
-
-## Author TODOs
-
-These are tracked in PLAN.md §8:
-
-- `TODO(author)` copy: the archive intro note (`src/archive.vto`), the About page (`src/about.md`), the site description (`src/_data/site.ts`), the new post's `description`, the home page's empty-state line, and the legacy banner wording.
-- The draft `src/posts/the-engines-are-coming.md` has editorial flags: Montgomery is in Wales, and there's an `X, Y, Z` placeholder. Publish it by removing `draft: true`.
-- Legacy questions from T1.3 (`scripts/t1.3-resolutions.md`): originals for the 6 lost images, plus three link/embed calls.
-- Pre-Tumblr content is out of scope for v1. It could be resurrected later from Wayback.
+Any static host that supports clean URLs and `_redirects`. Build command `deno task build`, output directory `_site`.

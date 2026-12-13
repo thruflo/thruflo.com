@@ -8,7 +8,7 @@
  * Excluded: redirect stubs (`layouts/redirect.vto` or a `to` field), the 404
  * page, drafts, and non-HTML outputs (feeds, this file, `_redirects`, ...).
  *
- * lastmod: posts use their own date; other pages (home, archive, about) use
+ * lastmod: posts use their own date; other pages (home, archive) use
  * the newest post date, which keeps the build deterministic (their own `date`
  * would fall back to file timestamps).
  */

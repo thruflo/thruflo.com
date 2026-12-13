@@ -4,9 +4,17 @@ og_type: article
 ---
 {{- set ymd = new Date(date).toISOString().slice(0, 10) -}}
 <article class="post">
+  {{ if image -}}
+  <figure class="post-image">
+    <img src="{{ image }}" alt="{{ image_alt |> escape }}" width="{{ image_width }}" height="{{ image_height }}" fetchpriority="high" decoding="async">
+    {{ if image_caption -}}
+    <figcaption>{{ image_caption |> escape }}</figcaption>
+    {{ /if -}}
+  </figure>
+  {{ /if -}}
   <header class="post-header">
     <h1 class="post-title">{{ title |> escape }}</h1>
-    <p class="post-meta"><time datetime="{{ ymd }}">{{ ymd }}</time></p>
+    <p class="post-meta">By <a href="/">James Arthur</a> on <time datetime="{{ ymd }}">{{ date |> humanDate("long") }}</time></p>
   </header>
   <div class="prose">
 {{ content }}

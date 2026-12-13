@@ -9,6 +9,6 @@
   <main id="main" class="site-main wrap">
 {{ content }}
   </main>
-{{ include "partials/footer.vto" }}
+{{ if !hide_footer }}{{ include "partials/footer.vto" }}{{ /if }}
 </body>
 </html>

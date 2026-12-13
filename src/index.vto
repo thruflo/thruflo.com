@@ -1,15 +1,32 @@
 ---
 url: /
 layout: layouts/base.vto
+hide_footer: true
 ---
-{{# Home: new (non-legacy) posts, newest first; drafts are excluded unless LUME_DRAFTS=true. #}}
+
 {{- set posts = search.pages("layout=layouts/post.vto", "date=desc") }}
 {{- set legacyCount = search.pages("layout=layouts/legacy-post.vto").length }}
-<h1 class="page-title">Writing</h1>
-{{ if posts.length -}}
+
+<h1 class="home-title">
+  Hey, I'm James&nbsp;Arthur, aka&nbsp;<code>@thruflo</code>.
+</h1>
+<p>You can find me on:</p>
+<ul>
+  <li><a href="https://x.com/thruflo" rel="me">X</a></li>
+  <li><a href="https://github.com/thruflo" rel="me">GitHub</a></li>
+  <li><a href="https://linkedin.com/in/thruflo" rel="me">LinkedIn</a></li>
+</ul>
+
+<h2 class="section-title">
+  Posts
+</h2>
 {{ include "partials/post-list.vto" { posts, monthAnchors: false } }}
-{{- else -}}
-<!-- TODO(author): copy for the empty state. -->
-<p class="intro">No new posts yet.</p>
-{{- /if }}
-<p><a href="/archive">Archive: {{ legacyCount }} older posts, 2009–2014 →</a></p>
+
+<h2 class="section-title">
+  Archive
+</h2>
+<p>
+  <a href="/archive">
+    {{ legacyCount }} older posts, 2009–2014 →
+  </a>
+</p>

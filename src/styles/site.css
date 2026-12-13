@@ -1,35 +1,3 @@
-/* thruflo.com — site.css. Dark only, no framework. Spec: PLAN.md §6.
-
-Class contract for layouts (Vento) and the legacy importer:
-  .skip-link            <a class="skip-link" href="#main">Skip to content</a>, first in <body>
-  .wrap                 centred column (66ch). Put on header/main/footer, not on small-text elements
-  .site-header          <header class="site-header wrap">: .wordmark (link) + nav.site-nav
-  .site-nav             links; mark current with aria-current="page"
-  .site-main            <main id="main" class="site-main wrap">
-  .site-footer          <footer class="site-footer wrap"> one muted line
-  .page-title           h1 for /archive, /about, 404
-  .intro                muted lead paragraph (archive note)
-  .post                 <article>
-  .post-header          wraps .legacy-banner?, h1.post-title, .post-meta
-  .post-title           h1; inside a Link post: <a class="link-out" href=ext>Title</a> (adds ↗)
-  .post-meta            <p>: <time>, reading time … (children auto-separated by " · ")
-  .legacy-banner        muted archived-post note above the title
-  .prose                post/page body (Markdown/legacy HTML)
-  .prose > pre, .prose > figure.wide, .prose > .breakout   break out to min(80ch, 100vw - 2rem)
-  .post-quote           modifier on .post for Quote posts (large blockquote); .quote-source after it
-  dl.chat               Conversation lines: <dt>speaker</dt><dd>line</dd>
-  .video                optional wrapper for iframes (iframes are 16/9 anyway)
-  figure.lost           lost-image placeholder: <figure class="lost"><figcaption>Image lost: alt</figcaption></figure>
-  .note                 muted boxed note (dead SlideShare embed, etc.)
-  .gist-link            small "View on GitHub" line after an inlined gist <pre>
-  .post-list            <ul> listing: <li><time class="date">YYYY-MM-DD</time> <a>Title</a></li>
-  .post-list .is-link   on <li> for Link posts: appends ↗ after the title
-  .year-group           <section class="year-group" id="y2012"><h2 class="year">2012</h2> .post-list
-  [id="y2012-05"]       month anchors: put on the first <li> of the month (scroll-margin set)
-  .footnotes            markdown-it-footnote output is styled as-is
-  .hljs-*               highlight.js token classes (build-time highlighting)
-*/
-
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-var.woff2") format("woff2");
@@ -57,20 +25,20 @@ Class contract for layouts (Vento) and the legacy importer:
 
 :root {
   color-scheme: dark;
-  --bg: #1b1b1f;
-  --surface: #202127;
-  --code-bg: #161618;
-  --text: #dfdfd6;
-  --text-2: #98989f;
-  --divider: #2e2e32;
-  --accent: #a8b1ff;
-  --accent-hover: #c8cdff;
-  --accent-line: rgb(168 177 255 / 0.4);
-  --accent-soft: rgb(168 177 255 / 0.25);
+  --bg: #161619;
+  --surface: #1d1e23;
+  --code-bg: #111113;
+  --text: #ebebe4;
+  --text-2: #a6a6ad;
+  --text-2-line: rgb(166 166 173 / 0.45);
+  --divider: #2c2c31;
+  --accent: #88e3d1;
+  --accent-line: rgb(136 227 209 / 0.45);
+  --accent-soft: rgb(136 227 209 / 0.25);
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --measure: 66ch;
-  --breakout: max(100%, min(50rem, 100vw - 2rem)); /* ~80ch of body text; rem, not ch, so it holds inside smaller mono <pre> */
+  --breakout: max(100%, min(50rem, 100vw - 2rem));
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -101,15 +69,12 @@ body {
 
 [id] { scroll-margin-top: 1.5rem; }
 
-/* Links */
 a {
   color: var(--accent);
   text-decoration: underline 1px var(--accent-line);
   text-underline-offset: 0.2em;
 }
-a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 
-/* Skip link */
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -122,7 +87,6 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 }
 .skip-link:focus { top: 1rem; }
 
-/* Layout */
 .wrap { width: min(var(--measure), 100% - 2rem); margin-inline: auto; }
 
 .site-header {
@@ -139,9 +103,15 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   letter-spacing: -0.011em;
   text-decoration: none;
 }
-.wordmark:hover { color: var(--text); }
+.wordmark .avatar {
+  display: inline-block;
+  width: 2.25em;
+  height: 2.25em;
+  margin-right: 0.7em;
+  border-radius: 50%;
+  vertical-align: -0.75em;
+}
 .site-nav { display: flex; flex-wrap: wrap; gap: 0.25em 1.25em; font-size: 0.875em; }
-.site-nav ul, .site-nav li { display: contents; }
 .site-nav a { color: var(--text-2); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
 
@@ -154,9 +124,8 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--text-2);
 }
 .site-footer p { margin: 0; font-size: 0.875em; }
-.site-footer a { color: inherit; }
+.site-footer a { color: inherit; text-decoration-color: var(--text-2-line); }
 
-/* Headings */
 h1, h2, h3, h4 {
   font-weight: 600;
   line-height: 1.25;
@@ -165,12 +134,12 @@ h1, h2, h3, h4 {
   color: var(--text);
 }
 .page-title, .post-title { font-size: 2.1em; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 0.4em; }
+.home-title { font-size: 1.8em; font-weight: 650; letter-spacing: -0.01em; margin: 0.15em 0 0.6em; }
 .intro { color: var(--text-2); }
+.section-title { font-size: 1.5em; margin: 1.2em 0 0.6em; }
 
-/* Post header */
 .post-header { margin-bottom: 2.5em; }
 .post-title a { color: inherit; text-decoration-color: var(--divider); }
-.post-title a:hover { text-decoration-color: currentColor; }
 .link-out::after, .post-list .is-link a::after {
   content: "\00a0\2197\FE0E";
   content: "\00a0\2197\FE0E" / " (link)";
@@ -178,7 +147,17 @@ h1, h2, h3, h4 {
   font-weight: 400;
 }
 .post-meta { margin: 0; color: var(--text-2); font-size: 0.875em; font-variant-numeric: tabular-nums; }
-.post-meta > * + *::before { content: " · "; }
+.post-meta a {
+  color: inherit;
+  text-decoration-color: var(--text-2-line);
+}
+
+.post-image {
+  width: var(--breakout);
+  margin: 0 calc((100% - var(--breakout)) / 2) 2.25em;
+}
+.post-image img { display: block; width: 100%; border-radius: 6px; }
+.post-image figcaption { margin-top: 0.75em; color: var(--text-2); font-size: 0.875em; line-height: 1.55; }
 .legacy-banner {
   margin: 0 0 1.75em;
   padding: 0.75em 1em;
@@ -190,15 +169,10 @@ h1, h2, h3, h4 {
   line-height: 1.55;
 }
 
-/* Prose */
 .prose { overflow-wrap: anywhere; }
 .prose > :first-child { margin-top: 0; }
 .prose p, .prose ul, .prose ol, .prose dl, .prose table, .prose pre { margin: 0 0 1.25em; }
-.prose p {
-  text-wrap: pretty;
-  hyphens: manual;
-  text-align: left;
-}
+.prose p { text-wrap: pretty; }
 .prose h2 { font-size: 1.5em; margin: 2.25em 0 0.6em; }
 .prose h3 { font-size: 1.2em; margin: 1.8em 0 0.5em; }
 .prose h4 { font-size: 1em; margin: 1.6em 0 0.4em; }
@@ -215,19 +189,19 @@ h1, h2, h3, h4 {
   margin: 1.75em 0;
   padding-left: 1.25em;
   border-left: 2px solid var(--divider);
-  color: #c2c2ba;
+  color: #cfcfc8;
 }
 .prose blockquote > :last-child { margin-bottom: 0; }
 
 .prose hr { border: 0; border-top: 1px solid var(--divider); margin: 3em 0; }
 
-/* Media */
-img, video { max-width: 100%; height: auto; }
+img { max-width: 100%; height: auto; }
 .prose img { border-radius: 6px; vertical-align: middle; }
 .prose figure { margin: 2.25em 0; }
-.prose figure figure { margin: 0; }
 .prose figcaption { margin-top: 0.75em; color: var(--text-2); font-size: 0.875em; line-height: 1.55; }
-.prose iframe, .prose video, .video iframe {
+.prose figure.inset img { width: 94%; max-width: 700px; }
+.prose figure.inset.narrow img { max-width: 576px; }
+.prose iframe {
   display: block;
   width: 100%;
   height: auto;
@@ -237,7 +211,6 @@ img, video { max-width: 100%; height: auto; }
   background: var(--code-bg);
 }
 .prose .video { margin: 2.25em 0; }
-.prose object, .prose embed { max-width: 100%; }
 
 figure.lost {
   display: grid;
@@ -261,14 +234,12 @@ figure.lost figcaption { margin: 0; }
 }
 .note > :last-child { margin-bottom: 0; }
 
-/* Breakout */
-.prose > pre, .prose > figure.wide, .prose > .breakout {
+.prose > pre {
   width: var(--breakout);
   max-width: none;
   margin-inline: calc((100% - var(--breakout)) / 2);
 }
 
-/* Code */
 code, kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
 :not(pre) > code {
   font-size: 0.875em;
@@ -290,7 +261,6 @@ pre {
 pre code { font-size: inherit; padding: 0; background: none; }
 .gist-link { margin-top: -0.75em; color: var(--text-2); font-size: 0.8em; }
 
-/* Tables */
 .prose table {
   display: block;
   max-width: 100%;
@@ -302,14 +272,6 @@ pre code { font-size: inherit; padding: 0; background: none; }
 .prose th, .prose td { padding: 0.5em 1em 0.5em 0; border-bottom: 1px solid var(--divider); text-align: left; vertical-align: top; }
 .prose th { font-weight: 600; }
 
-/* Footnotes (markdown-it-footnote) */
-.footnote-ref { font-size: 0.75em; line-height: 0; }
-.footnote-ref a, .footnote-backref { text-decoration: none; }
-.footnotes-sep { margin-top: 3em; }
-.footnotes { color: var(--text-2); font-size: 0.875em; }
-.footnotes li + li { margin-top: 0.5em; }
-
-/* Legacy types */
 .post-quote .prose > blockquote:first-child {
   margin-top: 0;
   border-left-color: var(--accent-soft);
@@ -328,7 +290,6 @@ dl.chat {
 dl.chat dt { color: var(--text-2); font-weight: 600; }
 dl.chat dd { margin: 0; }
 
-/* Listings */
 .post-list { list-style: none; margin: 0 0 2em; padding: 0; }
 .post-list li {
   display: flex;
@@ -339,22 +300,19 @@ dl.chat dd { margin: 0; }
 .post-list .date {
   flex: none;
   color: var(--text-2);
-  font-size: 0.875em;
   font-variant-numeric: tabular-nums;
+  min-width: 7.25em;
 }
-.post-list a { min-width: 0; overflow-wrap: anywhere; color: var(--text); text-decoration-color: transparent; }
-.post-list a:hover { color: var(--accent-hover); text-decoration-color: var(--accent-line); }
+.post-list a { min-width: 0; overflow-wrap: anywhere; }
 
 .year-group { margin-top: 2.5em; }
 .year-group .post-list { margin-bottom: 0; }
 .year-group .year {
   margin: 0 0 0.5em;
-  font-size: 1em;
-  color: var(--text-2);
+  font-size: 1.2em;
   font-variant-numeric: tabular-nums;
 }
 
-/* Syntax highlight (highlight.js, muted dark) */
 .hljs { color: var(--text); background: none; }
 .hljs-comment, .hljs-quote { color: #7f7f88; font-style: italic; }
 .hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-meta .hljs-keyword { color: #b9aef0; }

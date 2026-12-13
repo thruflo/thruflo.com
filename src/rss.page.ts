@@ -1,5 +1,5 @@
 /**
- * RSS 2.0 feed (PLAN.md D4, §5): one feed, latest 20 posts, legacy + new
+ * RSS 2.0 feed: one feed, latest 20 posts, legacy + new
  * mixed, full rendered HTML in <description>. Emitted twice with identical
  * content: `/rss` (extensionless, canonical) and `/rss.xml` (alias).
  *
@@ -59,13 +59,21 @@ function isPost(p: Post): boolean {
   return path.startsWith("/posts/");
 }
 
+/** Header image (frontmatter `image`) as a leading <figure>, so feed readers show it. */
+function headerImage(p: Post): string {
+  if (!p.image) return "";
+  const dims = p.image_width ? ` width="${p.image_width}" height="${p.image_height}"` : "";
+  const cap = p.image_caption ? `<figcaption>${xmlEscape(String(p.image_caption))}</figcaption>` : "";
+  return `<figure><img src="${xmlEscape(String(p.image))}" alt="${xmlEscape(String(p.image_alt ?? ""))}"${dims}>${cap}</figure>\n`;
+}
+
 function item(p: Post): string {
   const link = ORIGIN + p.canonical;
   const guid = p.legacy?.id
-    // D4: byte-identical to Tumblr's GUID, no isPermaLink attribute.
+    // Byte-identical to Tumblr's GUID, no isPermaLink attribute.
     ? `<guid>${ORIGIN}/post/${p.legacy.id}</guid>`
     : `<guid isPermaLink="true">${xmlEscape(link)}</guid>`;
-  const body = absolutize(String(p.children ?? ""));
+  const body = absolutize(headerImage(p) + String(p.children ?? ""));
   const tags: string[] = Array.isArray(p.tags) ? p.tags : [];
   return [
     "<item>",

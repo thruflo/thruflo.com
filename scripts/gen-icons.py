@@ -1,4 +1,4 @@
-"""Generate favicon.svg, favicon.ico, og-default.png from src/fonts/inter-var.woff2.
+"""Generate og-default.png from src/fonts/inter-var.woff2.
 
 Text is converted to SVG outlines (no runtime font dependency), rasterised with rsvg-convert.
 Usage: venv/bin/python gen_icons.py <repo_root> <workdir>
@@ -59,32 +59,8 @@ bold = load(700)
 semi = load(600)
 reg = load(400)
 
-# ---- favicon: lowercase "t" in accent on a rounded dark square (64-unit viewBox)
-size = 64
-fs = 60
-xmin, ymin, xmax, ymax = ink_bounds(bold, "t", fs)
-tx = (size - (xmax - xmin)) / 2 - xmin
-ty = (size - (ymax - ymin)) / 2 - ymin
-d, _ = text_path(bold, "t", fs, tx, ty)
-fav_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="{BG}"/><path fill="{ACCENT}" d="{d}"/></svg>
-"""
-(src / "favicon.svg").write_text(fav_svg)
-(work / "favicon.svg").write_text(fav_svg)
-
-pngs = []
-for px in (16, 32, 48):
-    out = work / f"fav-{px}.png"
-    subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px), "-o", str(out), str(work / "favicon.svg")], check=True)
-    pngs.append((px, out.read_bytes()))
-
-# ICO container with embedded PNGs (supported by all current browsers)
-hdr = struct.pack("<HHH", 0, 1, len(pngs))
-off = 6 + 16 * len(pngs)
-dirs, blobs = b"", b""
-for px, data in pngs:
-    dirs += struct.pack("<BBBBHHII", px % 256, px % 256, 0, 0, 1, 32, len(data), off + len(blobs))
-    blobs += data
-(src / "favicon.ico").write_bytes(hdr + dirs + blobs)
+# Favicon: not generated here. src/favicon.ico + src/apple-touch-icon.png come from the
+# author's avatar (see README, Icons).
 
 # ---- og-default: 1200x630, wordmark left-aligned on optical centre, accent rule, domain
 W, H = 1200, 630

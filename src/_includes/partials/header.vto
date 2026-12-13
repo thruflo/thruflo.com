@@ -1,11 +1,10 @@
 {{- set navItems = [
-  { href: "/", label: "Writing", match: ["/", "/index.html"] },
+  { href: "/", label: "Home", match: ["/", "/index.html"] },
   { href: "/archive", label: "Archive", match: ["/archive"] },
-  { href: "/about", label: "About", match: ["/about"] },
   { href: "/rss", label: "RSS", match: ["/rss"] },
 ] -}}
 <header class="site-header wrap">
-  <a class="wordmark" href="/"{{ if canonical === "/" || canonical === "/index.html" }} aria-current="page"{{ /if }}>{{ site.title }}</a>
+  <a class="wordmark" href="/"{{ if canonical === "/" || canonical === "/index.html" }} aria-current="page"{{ /if }}><img class="avatar" src="/media/avatar.jpg" alt="" width="96" height="96">{{ site.title }}</a>
   <nav class="site-nav" aria-label="Site">
     {{ for item of navItems -}}
     <a href="{{ item.href }}"{{ if item.match.includes(canonical) }} aria-current="page"{{ /if }}>{{ item.label }}</a>
